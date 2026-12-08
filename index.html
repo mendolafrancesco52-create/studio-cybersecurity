@@ -142,12 +142,40 @@ h3{font-size:17px;margin:0 0 4px}
 @keyframes in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.in{animation:none}.btn,.dots s,.fatto,.opt{transition:none}}
 @media(max-width:600px){.stat b{font-size:22px}.hero{padding:18px}}
+/* minimal */
+header.top{border-bottom:1px solid var(--pl2)}
+.logo{font-size:16px}
+.home{padding-top:clamp(28px,8vh,72px)}
+.home h1{margin:4px 0 6px}
+.pbar{height:4px;margin:22px 0 26px;background:var(--pl2)}
+.rows{margin:36px 0 0}
+.tile{background:none;border-radius:0;border-top:1px solid var(--pl2);padding:16px 2px;margin:0;min-height:60px;justify-content:space-between}
+.tile:last-child{border-bottom:1px solid var(--pl2)}
+.tile:hover{outline:0;background:none}.tile:hover .tx{text-decoration:underline}
+.foot-note{color:var(--mut);font-size:14px;margin:40px 0 40px;line-height:1.7}
+.line{flex:1;height:4px;background:var(--pl2);border-radius:2px;overflow:hidden}
+.line span{display:block;height:100%;background:var(--ink);transition:width .3s}
+.bar{border-bottom:0}
+.goal{color:var(--mut);margin:0 0 28px!important;font-size:.95em}
+.kind{display:block;background:none!important;padding:0;font-size:14px;font-weight:500;color:var(--mut);margin:0 0 6px}
+.card strong,:root[data-theme=dark] .card strong{background:none!important;color:inherit!important;font-weight:700}
+.note{color:var(--mut);font-size:15px;border-top:1px solid var(--pl2);padding-top:14px;margin-top:28px}
+.plane{background:none;padding:22px 0;border-bottom:1px solid var(--pl2);border-radius:0;margin:0!important}
+.overlay .plane{background:var(--bg);padding:24px;border:1px solid var(--ink);border-radius:14px}
+.opt{border-width:1px}.opt .l{background:none;border:1px solid var(--pl2)}
+.fatto{border-width:1px}
+.foot{border-top:1px solid var(--pl2)}
+.btn.sec{border-width:1px;border-color:var(--pl2)}
+.flash{border-width:1px}
+.map:before{width:2px;left:16px}.node i{border-width:2px;width:18px;height:18px;left:-28px}
+.node.cur i{box-shadow:none}
+@media(max-width:760px){.nav button[aria-current=true]{background:none;font-weight:700}.nav{border-top:1px solid var(--pl2)}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffe600" stroke="#111" stroke-width="2"/><circle cx="9" cy="10" r="3" fill="#111"/><circle cx="19" cy="10" r="3" fill="#111"/><circle cx="14" cy="19" r="3" fill="#111"/><path d="M9 10L19 10M9 10L14 19M19 10L14 19" stroke="#111" stroke-width="1.6"/></svg>Studio Cybersecurity</div>
+    <div class="logo">Studio Cybersecurity</div>
     <nav class="nav" id="nav">
       <button data-v="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Oggi</button>
       <button data-v="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M8 6l8 5M16 13l-8 5"/></svg>Percorso</button>
@@ -267,24 +295,20 @@ function home(){
   normPos();
   const ch=curCh(),p=chProgress(ch),dn=due().length,done=Object.keys(S.chDone).length,st=streak(),pend=pendingPractice(),ph=phone();
   const allDone=done===book.chapters.length;
-  let hero;
-  if(allDone) hero=`<div class="hero in"><p class="eyebrow">Libro 1 completato</p><h2>Hai finito il Libro 1. Grande lavoro.</h2><p>Ora conta il ripasso: è quello che fissa i concetti. Il Libro 2 arriverà qui.</p><button class="btn y wide" data-go="review">Vai al ripasso</button></div>`;
-  else{const pc=Math.round(p.d/p.n*100);
-    hero=`<div class="hero in"><p class="eyebrow">Prossimo passo · Capitolo ${ch.n} di ${book.chapters.length}</p><h2>${esc(ch.title)}</h2>
-    <div class="chips"><span class="chip">${p.n} schede + quiz</span><span class="chip">circa ${chMin(ch)} min</span>${ph?`<span class="chip">versione telefono</span>`:""}</div>
-    <div class="pbar" aria-label="Avanzamento capitolo"><span style="width:${pc}%"></span></div>
-    <button class="btn y wide" data-go="study">${p.d?"Riprendi da dove eri":"Inizia il capitolo"}</button></div>`}
-  let tiles="";
-  if(dn) tiles+=`<button class="tile" data-go="review"><span class="ic">${BOOK_ICON}</span><span class="tx"><b>Ripasso: ${dn} ${dn===1?"carta pronta":"carte pronte"}</b><small>Circa ${Math.max(2,Math.round(dn*.4))} minuti. Ottimo per iniziare.</small></span><span aria-hidden="true">→</span></button>`;
+  const tot=book.chapters.length;
+  let main;
+  if(allDone) main=`<p class="mut">Libro 1 completato</p><h1>Grande lavoro.</h1><p class="mut">Ora conta il ripasso: fissa i concetti.</p><button class="btn y wide" data-go="review">Vai al ripasso</button>`;
+  else main=`<p class="mut">Capitolo ${ch.n} di ${tot}</p><h1>${esc(ch.title)}</h1><p class="mut">${p.n} schede e quiz · circa ${chMin(ch)} min</p>
+    <div class="pbar" aria-label="Avanzamento capitolo"><span style="width:${Math.round(p.d/p.n*100)}%"></span></div>
+    <button class="btn y wide" data-go="study">${p.d?"Riprendi":"Inizia"}</button>`;
+  let rows="";
+  if(dn) rows+=`<button class="tile" data-go="review"><span class="tx">Ripasso</span><span class="mut">${dn} ${dn===1?"carta":"carte"} →</span></button>`;
   if(pend.length){
-    if(ph) tiles+=`<div class="tile" style="cursor:default"><span class="ic">${PC_ICON}</span><span class="tx"><b>${pend.length} ${pend.length===1?"esercizio ti aspetta":"esercizi ti aspettano"} al computer</b><small>Al telefono fai teoria e quiz. La pratica la trovi quando apri la piattaforma dal PC.</small></span></div>`;
-    else tiles+=`<button class="tile" data-practice="${pend[0].ci}:${pend[0].i}"><span class="ic">${PC_ICON}</span><span class="tx"><b>${pend.length} ${pend.length===1?"esercizio pratico":"esercizi pratici"} da fare</b><small>Il prossimo: capitolo ${pend[0].ch.n}, ${esc(pend[0].ch.title)}</small></span><span aria-hidden="true">→</span></button>`;
+    if(ph) rows+=`<div class="tile"><span class="tx">Esercizi al computer</span><span class="mut">${pend.length} in attesa</span></div>`;
+    else rows+=`<button class="tile" data-practice="${pend[0].ci}:${pend[0].i}"><span class="tx">Esercizi pratici</span><span class="mut">${pend.length} da fare →</span></button>`;
   }
-  return `<div class="wrap"><h1 class="in">${st>1?`${st} giorni di fila. Avanti così.`:st===1?"Bentornato. Un passo alla volta.":"Ciao! Un passo alla volta."}</h1>
-  <p class="mut">Una scheda alla volta, ai tuoi tempi. Se salti un giorno, riparti da qui: non si perde niente.</p>
-  ${hero}${tiles}
-  <div class="stats"><div class="stat"><b>${done}/${book.chapters.length}</b><span>capitoli</span></div><div class="stat"><b>${Object.keys(S.fatto).length}</b><span>esercizi fatti</span></div><div class="stat"><b>${S.days.length}</b><span>giorni di studio</span></div></div>
-  <div class="ethic"><b>Regola d'oro.</b> Gli esercizi si fanno solo sul tuo computer, sulla tua macchina virtuale, su piattaforme di allenamento o su sistemi per cui hai un permesso scritto.</div></div>`;
+  return `<div class="wrap home in">${main}<div class="rows">${rows}</div>
+  <p class="foot-note">${done}/${tot} capitoli${st>1?` · ${st} giorni di fila`:""}<br>Esercizi solo sul tuo PC, sulla tua VM o su sistemi autorizzati.</p></div>`;
 }
 function map(){
   let h=`<div class="wrap"><h1 class="in">Il percorso</h1><p class="mut">Tocca un capitolo per aprirlo. Puoi tornare indietro quando vuoi.</p>`;
@@ -300,7 +324,7 @@ function map(){
 }
 function blocksHtml(bs){return bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t==="code"?`<pre><button class="copy">Copia</button><code>${esc(b.s)}</code></pre>`:`<${b.t}${b.t==="ol"&&b.start>1?` start="${b.start}"`:""}>${b.items.map(i=>`<li>${inl(i)}</li>`).join("")}</${b.t}>`).join("")}
 function topBar(ch,idx,total,left,right){
-  return `<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="home" aria-label="Esci e torna a Oggi"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="dots" aria-hidden="true">${Array.from({length:total},(_,i)=>`<s class="${i<idx?"d":i===idx?"c":""}"></s>`).join("")}</div></div><p class="mut sub"><span>${left}</span><span>${right||""}</span></p></div></div>`;
+  return `<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="home" aria-label="Esci e torna a Oggi"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line" aria-hidden="true"><span style="width:${Math.round((idx+1)/total*100)}%"></span></div></div><p class="mut sub"><span>${left}</span><span>${right||""}</span></p></div></div>`;
 }
 function study(){
   normPos();
@@ -308,13 +332,13 @@ function study(){
   const only=ctx.only, total=only?1:al.length+1;
   S.seen[key]=1;markDay();save();
   const pr=isPr(c),ph=phone();
-  const intro=pos===0&&!only?`<div class="plane goal" style="margin-bottom:22px">${TARGET}<div><b>Obiettivo del capitolo</b><br>${inl(ch.goal)}</div></div>`:"";
+  const intro=pos===0&&!only?`<p class="goal">${inl(ch.goal)}</p>`:"";
   const skipped=ph&&!only&&ch.cards.some((x,k)=>isPr(x)&&al.indexOf(k)===-1&&k>i&&(al[pos+1]===undefined||k<al[pos+1]));
   $("#app").innerHTML=topBar(ch,only?0:pos,total,`Cap. ${ch.n} · ${esc(ch.title)}`,`${only?"":`${pos+1} di ${al.length}`} · ~${readMin(c)} min`)+`<div class="wrap card in">${intro}
-  <span class="kind ${pr?"pr":""}">${pr?PC_ICON+" Pratica al computer":BOOK_ICON+" Teoria · leggi con calma"}</span><h2>${esc(c.h)}</h2>${blocksHtml(c.b)}
+  <p class="kind">${pr?"Pratica al computer":"Teoria"}</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b)}
   ${pr?`<details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(s=>`<li>${inl(s)}</li>`).join("")}</ul></details>
   <button class="fatto ${S.fatto[key]?"on":""}" id="fatto" aria-pressed="${!!S.fatto[key]}"><i>${S.fatto[key]?"✓":""}</i><span><b>Fatto!</b><br><span class="mut">${S.fatto[key]?"Esercizio completato":"Tocca quando hai finito l'esercizio"}</span></span></button>`:""}
-  ${skipped?`<div class="plane goal" style="margin-top:22px">${PC_ICON}<div><b>Qui c'è un esercizio da fare al computer.</b><br><span class="mut">Lo ritrovi in "Oggi" quando apri la piattaforma dal PC. Intanto prosegui.</span></div></div>`:""}</div>`;
+  ${skipped?`<p class="note">Dopo questa scheda c'è un esercizio da fare al computer. Lo ritrovi in "Oggi" dal PC.</p>`:""}</div>`;
   const last=pos===al.length-1;
   if(only) foot(`<button class="btn sec" data-go="home">Più tardi</button><button class="btn ${S.fatto[key]?"y":""}" id="nextc">${S.fatto[key]?"Fatto, torna a Oggi":"Torna a Oggi"}</button>`);
   else foot(`${pos>0?`<button class="btn sec" id="prev" aria-label="Scheda precedente">←</button>`:""}<button class="btn ${last?"y":""}" id="nextc">${last?(S.chDone[ch.id]?"Rifai il mini-quiz":"Vai al mini-quiz"):"Avanti"} →</button>`);
@@ -346,9 +370,9 @@ function quizEnd(ch){
   save();
   const pr=ch.cards.filter((x,k)=>isPr(x)&&!S.fatto[ch.id+"-"+k]).length;
   $("#app").innerHTML=`<div class="wrap card in" style="text-align:center"><h1>Capitolo ${ch.n} completato!</h1><p class="big">${ctx.right}/5</p><p>${ctx.right>=4?"Ottimo: le basi ci sono.":ctx.right>=3?"Bene. Le domande sbagliate le hai già riviste.":"Va benissimo così: hai rivisto le risposte giuste, e nei prossimi giorni le ritrovi nel ripasso."}</p>
-  <div class="plane goal" style="text-align:left;margin-top:22px">${BOOK_ICON}<div><b>${ch.flash.length} nuove carte</b> sono entrate nel ripasso. Le vedrai da domani, a intervalli sempre più lunghi.</div></div>
-  ${pr&&phone()?`<div class="plane goal" style="text-align:left;margin-top:12px">${PC_ICON}<div><b>${pr===1?"L'esercizio pratico ti aspetta":"Gli esercizi pratici ti aspettano"} al computer.</b> Il capitolo conta come completato lo stesso.</div></div>`:""}
-  <p class="mut" style="margin-top:22px">Buon momento per una pausa di 5 minuti: alzati, bevi un bicchiere d'acqua.</p></div>`;
+  <p class="mut">${ch.flash.length} nuove carte nel ripasso, da domani.</p>
+  ${pr&&phone()?`<p class="mut">Gli esercizi pratici ti aspettano al computer.</p>`:""}
+  </div>`;
   foot(`<button class="btn sec" data-go="home">Oggi</button>${hasNext?`<button class="btn y" id="nx">Capitolo ${ni+1} →</button>`:""}`);
   $("#nx")&&($("#nx").onclick=()=>{S.pos={ch:ni,card:0};save();go("study")});
 }
@@ -357,7 +381,7 @@ function review(){
   if(!list.length){$("#app").innerHTML=`<div class="wrap in"><h1>Niente da ripassare oggi.</h1><p>Le carte arrivano qui quando completi un capitolo e tornano a intervalli: 1, 2, 4, 8, 16 giorni. Così restano in memoria senza fatica.</p><button class="btn y" data-go="home">Torna a Oggi</button></div>`;foot("");document.body.classList.remove("focus");return}
   if(ctx.k>=list.length){$("#app").innerHTML=`<div class="wrap card in" style="text-align:center"><h1>Ripasso fatto!</h1><p class="big">${ctx.ok}/${list.length}</p><p>Le carte che non sapevi tornano domani. Le altre tra qualche giorno.</p></div>`;markDay();save();foot(`<button class="btn y" data-go="home">Torna a Oggi</button>`);ctx.list=null;return}
   const f=list[ctx.k];
-  $("#app").innerHTML=`<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="home" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="dots">${list.map((_,i)=>`<s class="${i<ctx.k?"d":i===ctx.k?"c":""}"></s>`).join("")}</div></div><p class="mut sub"><span>Ripasso · dal capitolo ${f.ch}</span><span>${ctx.k+1} di ${list.length}</span></p></div></div>
+  $("#app").innerHTML=`<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="home" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line"><span style="width:${Math.round((ctx.k+1)/list.length*100)}%"></span></div></div><p class="mut sub"><span>Ripasso · dal capitolo ${f.ch}</span><span>${ctx.k+1} di ${list.length}</span></p></div></div>
   <div class="wrap"><button class="flash in ${ctx.flip?"back":""}" id="fl">${ctx.flip?`<span>${inl(f.b)}<small>${esc(f.f)}</small></span>`:`<span>${inl(f.f)}<small>Prova a ricordare, poi tocca la carta</small></span>`}</button>${ctx.flip?`<p class="mut" style="text-align:center">Com'è andata? Sii sincero: serve a te.</p>`:""}</div>`;
   foot(ctx.flip?`<button class="btn sec" id="no">Non ancora</button><button class="btn y" id="si">Lo sapevo</button>`:`<button class="btn" id="gira">Gira la carta</button>`);
   const flip=()=>{ctx.flip=!ctx.flip;review()};$("#fl").onclick=flip;$("#gira")&&($("#gira").onclick=flip);
