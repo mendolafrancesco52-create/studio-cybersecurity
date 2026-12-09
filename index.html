@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="claude:search" content="Piattaforma di studio interattiva in italiano per imparare la cybersecurity da zero, partendo dalle reti. Si studia una scheda alla volta, con mini-quiz con correzione immediata e flashcard di ripasso a intervalli. Al telefono mostra teoria, quiz e ripasso; al computer aggiunge gli esercizi pratici da spuntare. Grafica sobria ad alto contrasto pensata per la concentrazione.">
+<meta name="claude:search" content="Piattaforma di studio interattiva in italiano per imparare la cybersecurity da zero, partendo dalle reti. Si studia una scheda alla volta, con mini-quiz con correzione immediata e flashcard di ripasso a intervalli. Funziona su telefono e computer: lezioni, quiz, esercitazioni passo passo e glossario. Grafica sobria ad alto contrasto pensata per la concentrazione.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -299,7 +299,7 @@ function chMin(ch){return allowed(ch).reduce((s,i)=>s+readMin(ch.cards[i]),0)+4}
 function startCard(ci){const ch=book.chapters[ci],al=allowed(ch);const nx=al.find(i=>!S.seen[ch.id+"-"+i]);return nx===undefined?al[0]:nx}
 function normPos(){const ch=curCh(),al=allowed(ch);if(al.includes(S.pos.card))return;const nx=al.find(i=>i>S.pos.card);S.pos.card=nx===undefined?al[al.length-1]:nx}
 const TAB={lez:"lez",study:"lez",qlist:"qlist",quiz:"qlist",review:"qlist",pra:"pra",prac:"pra",gl:"gl",glc:"gl"};
-function setNav(){fillBooks();const t=TAB[view];document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===t));$("#tpra").classList.toggle("hide",phone());const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
+function setNav(){fillBooks();const t=TAB[view];document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===t));const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
 function foot(html){const f=$("#foot");if(!html){f.classList.add("hide");return}f.classList.remove("hide");$("#footin").innerHTML=html}
 function go(v,c){view=v;ctx=c||{};render();scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -308,7 +308,6 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function render(){
   hideTerm();
   document.documentElement.style.setProperty("--fs","18px");
-  if(phone()&&(view==="pra"||view==="prac"))view="lez";
   document.body.classList.toggle("focus",["study","quiz","review","prac"].includes(view));
   if(!book)return;setNav();
   const a=$("#app");
@@ -362,7 +361,7 @@ function glc(){
 function pra(){
   const ex=exercises();const cur=ex.findIndex(e=>!e.locked&&!e.done);
   const items=ex.map((e,k)=>e.locked?{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:"bloccato",attr:lock(e.ci),lk:true}:{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:e.done?"✓":k===cur?"da fare →":"",attr:`data-prac="${k}"`,cur:k===cur});
-  return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Pratica passo passo, solo sul tuo PC, sulla tua macchina virtuale o su sistemi autorizzati.</p>${rowsHtml(items)}</div>`;
+  return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Pratica passo passo, sulla tua macchina virtuale o su sistemi autorizzati. I comandi si provano al computer: dal telefono puoi leggere i passaggi.</p>${rowsHtml(items)}</div>`;
 }
 function blocksHtml(bs,ch){const h=bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t==="code"?`<pre><button class="copy">Copia</button><code>${esc(b.s)}</code></pre>`:`<${b.t}${b.t==="ol"&&b.start>1?` start="${b.start}"`:""}>${b.items.map(i=>`<li>${inl(i)}</li>`).join("")}</${b.t}>`).join("");return ch?linkTerms(h,ch):h}
 function linkTerms(html,ch){
@@ -401,7 +400,7 @@ function study(){
 function prac(){
   const ex=exercises(),e=ex[ctx.k||0],ch=e.ch,c=ch.cards[e.i],key=ch.id+"-"+e.i,k=ctx.k||0;
   markDay();
-  $("#app").innerHTML=topBar(ch,k,ex.length,`${ch.n}. ${esc(ch.title)}`,`${k+1} di ${ex.length}`,"pra")+`<div class="wrap card in"><p class="kind">Esercizio · al computer</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}
+  $("#app").innerHTML=topBar(ch,k,ex.length,`${ch.n}. ${esc(ch.title)}`,`${k+1} di ${ex.length}`,"pra")+`<div class="wrap card in"><p class="kind">Esercizio</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}
   ${ch.stuck&&ch.stuck.length?`<details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(x=>`<li>${inl(x)}</li>`).join("")}</ul></details>`:""}
   <button class="fatto ${S.fatto[key]?"on":""}" id="fatto" aria-pressed="${!!S.fatto[key]}"><i>${S.fatto[key]?"✓":""}</i><span><b>Fatto!</b></span></button></div>`;
   const nk=ex.findIndex((x,j)=>j>k&&!x.locked),pk=ex.map((x,j)=>j).filter(j=>j<k&&!ex[j].locked).pop(),hasNext=nk>=0;
