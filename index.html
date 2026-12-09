@@ -437,10 +437,18 @@ function glc(){
   return `<div class="wrap in"><p class="mut"><button class="lnk" data-go="gl">← Glossario</button></p><h1>${c.n}. ${esc(c.title)}</h1><dl class="gl">${c.gloss.map((g,k)=>`<dt id="gt-${k}" class="${ctx.term===k?"hl":""}">${wikiTerm(g.t)}</dt><dd class="${ctx.term===k?"hl":""}">${inl(g.d)}</dd>`).join("")}</dl>
   <div class="row" style="margin:28px 0 40px">${i>0?`<button class="btn sec" data-gl="${i-1}">←</button>`:""}${i<n-1?`<button class="btn sec" data-gl="${i+1}" style="flex:1">Capitolo ${i+2} →</button>`:""}</div></div>`;
 }
+const PLAT=[
+["Libri 1-2 · Reti e Linux","TryHackMe","Percorso «Pre Security», poi «Cyber Security 101». Stanze guidate nel browser, adatte a chi parte da zero."],
+["Libri 3-5 · Sicurezza, traffico, web","TryHackMe","Percorso «Jr Penetration Tester» (parti web e rete) per provare gli attacchi in modo guidato e capire come difendersi."],
+["Libri 6-8 · Test, SOC, malware","TryHackMe","Percorso «SOC Level 1»: avvisi, log, analisi del traffico. Per il malware solo stanze di analisi in ambiente isolato."],
+["Libri 9-12 · Crittografia, Windows, SIEM, incidenti","TryHackMe + Hack The Box","TryHackMe «SOC Level 1»/«SOC Level 2». Su Hack The Box Academy i moduli del percorso «SOC Analyst» e le «Sherlocks» (indagini difensive)."],
+["Libro 13 · Carriera SOC","Hack The Box","Quando hai fatto le basi: Academy e Sherlocks, poi le macchine «Easy» di Hack The Box Labs; i completati si possono citare nel portfolio, senza pubblicare soluzioni di sfide attive."],
+["Libri 14-16 · Dati, ML, sicurezza di ML e LLM","Hack The Box","Moduli di Academy su analisi dei dati e sicurezza dell'IA, dove disponibili; usa i tuoi laboratori del libro come base."]];
+function platHtml(){return `<h2>Quando passare a TryHackMe e Hack The Box</h2><p class="mut">Prima i libri, poi queste piattaforme per fare pratica: i nomi dei percorsi possono cambiare, controlla sempre il sito.</p>`+PLAT.map(p=>`<p><b>${esc(p[0])}</b><br><span class="mut">${esc(p[1])}</span> · ${esc(p[2])}</p>`).join("")+`<p><b>Regola etica:</b> attacca solo le macchine che la piattaforma mette a disposizione, mai sistemi altrui. Non pubblicare le soluzioni di sfide ancora attive.</p><p><a href="https://tryhackme.com/paths" target="_blank" rel="noopener">TryHackMe · percorsi</a> · <a href="https://academy.hackthebox.com" target="_blank" rel="noopener">Hack The Box Academy</a> · <a href="https://www.hackthebox.com" target="_blank" rel="noopener">Hack The Box</a></p><div class="row c"><button class="btn y" id="plx">Chiudi</button></div>`}
 function pra(){
   const ex=exercises();const cur=ex.findIndex(e=>!e.locked&&!e.done);
   const items=ex.map((e,k)=>e.locked?{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:"prima il quiz",attr:`data-xlock="${e.ci}"`,lk:true}:{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:e.done?"✓":k===cur?"da fare →":"",attr:`data-prac="${k}"`,cur:k===cur});
-  return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Ogni esercitazione si apre dopo aver studiato il capitolo e superato il suo quiz. Si fa sulla tua macchina virtuale o su sistemi autorizzati: i comandi si provano al computer, dal telefono puoi leggere i passaggi.</p>${rowsHtml(items)}</div>`;
+  return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Ogni esercitazione si apre dopo aver studiato il capitolo e superato il suo quiz. Si fa sulla tua macchina virtuale o su sistemi autorizzati: i comandi si provano al computer, dal telefono puoi leggere i passaggi.</p>${rowsHtml(items)}<p class="note"><button class="lnk" data-plat="1">Dopo i libri: TryHackMe e Hack The Box</button></p></div>`;
 }
 function blocksHtml(bs,ch){const h=bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t==="code"?`<pre><button class="copy">Copia</button><code>${esc(b.s)}</code></pre>`:`<${b.t}${b.t==="ol"&&b.start>1?` start="${b.start}"`:""}>${b.items.map(i=>`<li>${inl(i)}</li>`).join("")}</${b.t}>`).join("");return ch?linkTerms(h,ch):h}
 function linkTerms(html,ch){
@@ -655,6 +663,7 @@ document.addEventListener("click",e=>{
   if(!e.target.closest("#gp"))hideTerm();
   const bk=e.target.closest("[data-book]");if(bk){setBook(bk.dataset.book);return}
   const lb=e.target.closest("[data-lvl]");if(lb){S.lvl=+lb.dataset.lvl;save();render();return}
+  if(e.target.closest("[data-plat]")){const close=overlay(platHtml());$("#plx").onclick=close;return}
   const qr=e.target.closest("[data-qreset]");if(qr){const i=+qr.dataset.qreset,c=book.chapters[i];const close=overlay(`<h2>Azzerare il quiz del capitolo ${c.n}?</h2><p>Cancello i tentativi e il risultato di questo quiz e puoi rifarlo da capo. Il resto dei tuoi progressi resta com'è.${S.chDone[c.id]?" Il capitolo tornerà da superare.":""}</p><div class="row c"><button class="btn sec" id="qrn">Annulla</button><button class="btn y" id="qry">Azzera</button></div>`);$("#qrn").onclick=close;$("#qry").onclick=()=>{delete S.att[c.id];delete S.quiz[c.id];delete S.chDone[c.id];delete S.lastQ[c.id];S.rst[c.id]=Date.now();logEv("Quiz cap. "+c.n+" azzerato");save();close();render()};return}
   if(e.target.closest("#rfr")){refreshApp();return}
   const lk=e.target.closest("[data-locked]");if(lk){const i=+lk.dataset.locked;const close=overlay(`<h2>Capitolo bloccato</h2><p>Supera il quiz del capitolo ${i} con almeno ${PASSPCT}% per aprire questo.</p><div class="row c"><button class="btn sec" id="lko">Ok</button><button class="btn y" id="lkq">Vai al quiz</button></div>`);$("#lko").onclick=close;$("#lkq").onclick=()=>{close();S.pos.ch=i-1;save();go("quiz")};return}
