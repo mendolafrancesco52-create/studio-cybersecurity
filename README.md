@@ -17,4 +17,4 @@ Regola d'oro: esercizi solo sul tuo computer, sulla tua macchina virtuale, su pi
 ## Versione unica
 La versione ufficiale è l'artifact su Claude (una sola pagina che si adatta a telefono e computer; i progressi si salvano nel tuo account). Questo repository è la copia di sicurezza del codice e dei contenuti.
 
-Il Libro 2 (Linux) è in content/libro2.json (sorgenti: sorgenti/build2.py, libro2_a.py, libro2_b.py, src/libro2.md). Dal selettore in alto a destra si sceglie il libro; il blocco al 70% vale solo tra i capitoli dello stesso libro.
+Il Libro 2 (Linux) è in content/libro2.json (sorgenti: sorgenti/build2.py, libro2_a.py, libro2_b.py, src/libro2.md). Dal selettore in alto a destra si sceglie il libro; il Libro 2 si apre solo dopo aver superato tutti i quiz del Libro 1 (percorso).

@@ -272,10 +272,10 @@ async function connect(){
 function markDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}}
 function streak(){let n=0,d=today();if(!S.days.includes(d))d=addDays(d,-1);while(S.days.includes(d)){n++;d=addDays(d,-1)}return n}
 function due(){const t=today(),out=[];for(const ch of book.chapters){if(!S.chDone[ch.id])continue;for(const f of ch.flash){const st=S.flash[f.id]||{box:0,due:t};if(st.due<=t)out.push(Object.assign({ch:ch.n},f))}}return out}
-function bookOpen(id){return true}
+function bookOpen(id){const k=BOOKS.findIndex(b=>b.id===id);if(k<=0)return true;const p=books[BOOKS[k-1].id];return !!p&&p.chapters.every(c=>S.chDone[c.id])}
 function unlocked(ci){return ci===0||!!S.chDone[book.chapters[ci-1].id]}
 function fillBooks(){const s=$("#bsel");if(!s)return;
-  s.innerHTML=BOOKS.filter(b=>books[b.id]).map(b=>{const ok=bookOpen(b.id);return `<option value="${b.id}"${b.id===book.id?" selected":""}>${b.n} · ${b.title}</option>`}).join("")}
+  s.innerHTML=BOOKS.filter(b=>books[b.id]).map(b=>{const ok=bookOpen(b.id);return `<option value="${b.id}"${ok?"":" disabled"}${b.id===book.id?" selected":""}>${b.n} · ${b.title}${ok?"":" — bloccato: supera tutti i quiz del Libro "+(b.n-1)}</option>`}).join("")}
 function setBook(id){if(!books[id]||!bookOpen(id)||id===book.id)return;S.posb=S.posb||{};S.posb[book.id]=Object.assign({},S.pos);
   book=books[id];S.book=id;S.pos=Object.assign({ch:0,card:0},S.posb[id]||{});if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
   view="lez";ctx={};save();render();scrollTo(0,0)}
