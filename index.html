@@ -246,6 +246,18 @@ pre{border-radius:14px;border:0}
 .tts .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(min-width:761px){.wrap{max-width:720px}.card{padding-top:44px}h1{margin-top:48px}}
 @media(max-width:760px){.tabs button{font-size:15px;gap:6px}.tile{padding:16px 18px}}
+/* contrasto: nessun testo sotto 4,5:1; i bloccati si distinguono col tratteggio, non con un grigio spento */
+.tile.lk{opacity:1;color:var(--mut);border:1.5px dashed var(--mut);background:none}
+.tile.lk .tx{font-weight:500}
+.tile.lk .mut{color:var(--mut)}
+.tile.cur .mut,.tile.cur:hover .mut{opacity:1;color:var(--bg)}
+.tile:hover .tx,.tile:focus .tx{text-decoration:none}
+.tile:hover{background:none}.tile.cur:hover{background:var(--ink)}
+.soon,.att small{opacity:1;color:var(--mut)}
+.tile,.tile:focus{-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.tile:not(.lk):hover{border-color:var(--ink)}}
+@media(hover:none){.tile:hover{border-color:var(--pl2)}.tile.cur:hover{border-color:var(--ink)}.tile.lk:hover{border-color:var(--mut)}}
+:root{--mut:light-dark(#4f4f4b,#b4b4ae)}
 </style>
 </head>
 <body>
