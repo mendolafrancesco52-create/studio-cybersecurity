@@ -39,7 +39,7 @@ def short(d, n=150):
     d = d.strip().rstrip(";")
     if len(d) <= n: return d.rstrip(".") + "."
     m = re.match(r"^(.{40,%d}?[.!?])(\s|$)" % n, d)
-    return (m.group(1) if m else d[:n].rsplit(" ", 1)[0] + "…")
+    return m.group(1) if m else None   # definizione troppo lunga senza una frase completa: scartata (mai troncata)
 
 STOP = {'limiti','tutte insieme','attiva','passiva','falliti per ora','vantaggi','svantaggi','quando','perché','come','cosa'}
 BAD_TERM = re.compile(r"^(regola|risultat|dati$|esempio|per |passo|fase|punto|nota|attenzione|errore|output|comando|tabella|figura|obiettivo)", re.I)
@@ -62,13 +62,17 @@ def defs_from_text(text):
     for t, d in re.findall(r"^- \*\*([^*\n]{2,60})\*\*\s*[:–-]\s*(.{25,})$", text, flags=re.M):
         d = clean(d)
         if "`" in t: continue
-        out.append((clean(t), short(d)))
+        sd = short(d)
+        if not sd or "..." in sd or "…" in sd: continue
+        out.append((clean(t), sd))
     return out
 
 def appendix_terms(app):
     out = []
     for t, d in re.findall(r"^- \*\*([^*\n]{2,60})\*\*\s*[:–-]\s*(.{15,})$", app, flags=re.M):
-        out.append((clean(t), short(clean(d))))
+        sd = short(clean(d))
+        if not sd or "..." in sd or "…" in sd: continue
+        out.append((clean(t), sd))
     return out
 
 def make(n, title):
