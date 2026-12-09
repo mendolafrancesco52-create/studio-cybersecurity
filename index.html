@@ -259,6 +259,14 @@ pre{border-radius:14px;border:0}
 @media(hover:none){.tile:hover{border-color:var(--pl2)}.tile.cur:hover{border-color:var(--ink)}.tile.lk:hover{border-color:var(--mut)}}
 :root{--mut:light-dark(#4f4f4b,#b4b4ae)}
 .wk{display:inline;margin:0;padding:0;font-size:inherit;font-weight:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:36px}.wk:hover{text-decoration-thickness:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* testi più accesi con un leggero alone (solo titoli, pulsanti, link e testi secondari; il corpo del testo resta nitido) */
+:root{--ink:light-dark(#000000,#ffffff);--mut:light-dark(#3a3a37,#d6d6d0);--glow:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.26));--pl2:light-dark(#c9c9c4,#4a4a44)}
+h1,h2,h3,.logo,.tabs button,.bsel,.btn.sec,.tile .tx,.tile .mut,.mut,.wk,.lnk,.gt,.kind,.seg button,.stuck summary,.sub,.opt .l,.att,.foot-note{text-shadow:0 0 5px var(--glow)}
+.tile.cur,.tile.cur *,.btn:not(.sec),.btn:not(.sec) *,.seg button[aria-pressed=true],.kind.pr,.tts .btn[aria-pressed=true],.tabs .badge,.fatto.on i,.node.done i,.opt.ok .l,.opt.no .l{text-shadow:none}
+.card p,.card li,.gl dd,.opt span:last-child,code,pre *{text-shadow:none}
+.tabs button[aria-current=true],h1,h2{text-shadow:0 0 7px var(--glow)}
+.mut,.tile.lk,.tile.lk *{font-weight:500}
+.mut,.sub,.att,.foot-note,.tile .mut{text-shadow:0 0 3px var(--glow)}
 </style>
 </head>
 <body>
