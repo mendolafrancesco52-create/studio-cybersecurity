@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+.rfr{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--pl2);background:none;display:grid;place-items:center;margin-left:-8px;color:var(--ink)}.rfr:hover{border-color:var(--ink)}.rfr.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.rfr.spin svg{animation:none}}
 /* VOICE: calmo, incoraggiante, frasi corte; mai colpe per i giorni saltati.
    IDEA: un percorso di rete: ogni capitolo è un nodo collegato da un cavo, la scheda è un foglio di laboratorio.
    PICTURE: la mappa del percorso e, in studio, la scheda stessa a tutto schermo.
@@ -273,6 +274,7 @@ h1,h2,h3,.logo,.tabs button,.bsel,.btn.sec,.tile .tx,.tile .mut,.mut,.wk,.lnk,.g
 <div class="wrap">
   <header class="top">
     <div class="logo">Studio</div>
+    <button class="rfr" id="rfr" aria-label="Aggiorna l'app all'ultima versione" title="Aggiorna l'app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
     <select id="bsel" class="bsel" aria-label="Scegli il libro"></select>
     <nav class="tabs" id="nav">
       <button data-v="lez">Lezioni</button>
@@ -364,7 +366,7 @@ function fillBooks(){const s=$("#bsel");if(!s)return;let o="";
     if(!b){o+=`<option disabled>${n} · in arrivo</option>`;continue}
     const ok=bookOpen(b.id);o+=`<option value="${b.id}"${ok?"":" disabled"}${book&&b.id===book.id?" selected":""}>${b.n} · ${b.title}${ok?"":" — bloccato: supera quiz e domande aperte del Libro "+(b.n-1)}</option>`}
   s.innerHTML=o}
-async function loadBook(id){if(books[id])return books[id];const b=BOOKS.find(x=>x.id===id);const r=await fetch(b.file);if(!r.ok)throw 0;books[id]=await r.json();return books[id]}
+async function loadBook(id){if(books[id])return books[id];const b=BOOKS.find(x=>x.id===id);const r=await fetch(b.file,{cache:"no-store"});if(!r.ok)throw 0;books[id]=await r.json();return books[id]}
 async function setBook(id){if(!bookOpen(id)||id===book.id)return;try{await loadBook(id)}catch(e){return}S.posb=S.posb||{};S.posb[book.id]=Object.assign({},S.pos);
   book=books[id];S.book=id;S.pos=Object.assign({ch:0,card:0},S.posb[id]||{});if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
   view="lez";ctx={};save();render();scrollTo(0,0)}
@@ -633,6 +635,9 @@ function review(){
   const grade=ok=>{const st=S.flash[f.id]||{box:0};const box=ok?Math.min(st.box+1,INTERVALS.length-1):0;S.flash[f.id]={box,due:addDays(today(),ok?INTERVALS[box]:1)};if(ok)ctx.ok++;ctx.k++;if(ctx.k>=list.length)logEv("Ripasso: "+ctx.ok+"/"+list.length);ctx.flip=false;save();review()};
   $("#si")&&($("#si").onclick=()=>grade(true));$("#no")&&($("#no").onclick=()=>grade(false));
 }
+async function refreshApp(){const btn=$("#rfr");if(btn){btn.classList.add("spin");btn.disabled=true}
+  try{save();if(db&&uid&&ready)await Promise.race([push(),new Promise(r=>setTimeout(r,2500))])}catch(e){}/* i progressi sono già salvati qui e nel database prima di ricaricare */
+  try{location.reload()}catch(e){if(btn){btn.classList.remove("spin");btn.disabled=false}}}
 function overlay(h){const o=$("#ov");o.innerHTML=`<div class="plane in">${h}</div>`;o.classList.remove("hide");
   const close=()=>{o.classList.add("hide");o.innerHTML=""};
   return close;
@@ -651,6 +656,7 @@ document.addEventListener("click",e=>{
   const bk=e.target.closest("[data-book]");if(bk){setBook(bk.dataset.book);return}
   const lb=e.target.closest("[data-lvl]");if(lb){S.lvl=+lb.dataset.lvl;save();render();return}
   const qr=e.target.closest("[data-qreset]");if(qr){const i=+qr.dataset.qreset,c=book.chapters[i];const close=overlay(`<h2>Azzerare il quiz del capitolo ${c.n}?</h2><p>Cancello i tentativi e il risultato di questo quiz e puoi rifarlo da capo. Il resto dei tuoi progressi resta com'è.${S.chDone[c.id]?" Il capitolo tornerà da superare.":""}</p><div class="row c"><button class="btn sec" id="qrn">Annulla</button><button class="btn y" id="qry">Azzera</button></div>`);$("#qrn").onclick=close;$("#qry").onclick=()=>{delete S.att[c.id];delete S.quiz[c.id];delete S.chDone[c.id];delete S.lastQ[c.id];S.rst[c.id]=Date.now();logEv("Quiz cap. "+c.n+" azzerato");save();close();render()};return}
+  if(e.target.closest("#rfr")){refreshApp();return}
   const lk=e.target.closest("[data-locked]");if(lk){const i=+lk.dataset.locked;const close=overlay(`<h2>Capitolo bloccato</h2><p>Supera il quiz del capitolo ${i} con almeno ${PASSPCT}% per aprire questo.</p><div class="row c"><button class="btn sec" id="lko">Ok</button><button class="btn y" id="lkq">Vai al quiz</button></div>`);$("#lko").onclick=close;$("#lkq").onclick=()=>{close();S.pos.ch=i-1;save();go("quiz")};return}
   const gc=e.target.closest("[data-gl]");if(gc){go("glc",{ch:+gc.dataset.gl});return}
   const q=e.target.closest("[data-quiz]");if(q){S.pos.ch=+q.dataset.quiz;save();go("quiz");return}
