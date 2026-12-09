@@ -52,3 +52,25 @@ for n in sorted({k[0] for k in PATCH}):
                     if _sim(r, q["o"][j]) >= 0.8 and cands: q["o"][j] = cands.pop(0); fixed += 1
     json.dump(b, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
 print("alternative simili alla giusta rimesse a posto:", fixed)
+
+# --- guardia: domande con lo stesso testo ma risposte giuste diverse non si toccano con le patch per testo/sid, si rimettono le originali ---
+def _conflicts(b):
+    g = {}
+    for c in b["chapters"]:
+        for q in c["quiz"]: g.setdefault(q["q"], set()).add(q["o"][q["a"]])
+    return {k for k, v in g.items() if len(v) > 1}
+_orig0 = json.load(open(os.path.join(here, "orig_wrongs.json"), encoding="utf-8"))
+restored = 0
+for n in sorted({k[0] for k in PATCH}):
+    if str(n) not in _orig0: continue
+    f = os.path.join(here, "..", "content", f"libro{n}.json"); b = json.load(open(f)); cf = _conflicts(b); idx = {}
+    for c in b["chapters"]:
+        for q in c["quiz"]:
+            if q["q"] in cf:
+                i = idx.get(q["q"], 0); idx[q["q"]] = i + 1
+                lst = _orig0[str(n)].get(q["q"], [])
+                if i < len(lst) and len(q["o"]) == 4:
+                    w = list(lst[i]); r = q["o"][q["a"]]
+                    q["o"] = [r if j == q["a"] else w.pop(0) for j in range(4)]; restored += 1
+    json.dump(b, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
+print("domande con testo uguale e risposte diverse, alternative originali rimesse:", restored)
