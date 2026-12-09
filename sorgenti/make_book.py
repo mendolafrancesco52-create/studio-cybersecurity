@@ -154,6 +154,7 @@ def make(n, title):
         # domande scritte a mano, se presenti
         try:
             m = __import__(f"quiz_extra_libro{n}")
+            if getattr(m, "ONLY", False): quiz = []  # solo domande scritte a mano
             for it in m.EXTRA.get(cn, []):
                 lvl, it2 = it if isinstance(it[0], int) else (1, it)
                 q = ({"q": it2[0], "o": it2[1], "a": it2[2], "x": it2[3]} if len(it2) == 4 else
