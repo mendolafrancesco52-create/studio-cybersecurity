@@ -1,6 +1,7 @@
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from extra_libro1 import EXTRA
+from extra2_libro1 import GLOSS, TF
 
 src = open(os.path.join(os.path.dirname(__file__), "src/libro1.md")).read()
 
@@ -47,7 +48,8 @@ for part in re.split(r"^# ", src, flags=re.M)[1:]:
     chapters.append({
         "id": f"l1c{n}", "n": n, "title": title, "goal": goal, "cards": cards,
         "stuck": e["stuck"],
-        "quiz": [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in e["quiz"]],
+        "quiz": [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in e["quiz"]] + [{"q": "Vero o falso? " + t, "o": ["Vero", "Falso"], "a": 0 if v else 1, "x": x} for t, v, x in TF[n]],
+        "gloss": [{"t": t, "d": d} for t, d in GLOSS[n]],
         "flash": [{"id": f"l1c{n}f{i}", "f": f, "b": b} for i, (f, b) in enumerate(e["cards"])],
     })
 

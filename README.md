@@ -1,7 +1,7 @@
 # Studio Cybersecurity
 
 Piattaforma di studio interattiva, in italiano, per imparare la cybersecurity da zero.
-Una scheda alla volta, esercizi con "Fatto!", mini-quiz con correzione immediata e flashcard di ripasso a intervalli.
+Quattro sezioni: **Lezioni** (teoria), **Quiz** (risposta multipla e vero/falso, con ripasso a intervalli), **Esercitazioni** (pratica passo passo, solo al computer) e **Glossario** (i termini di ogni lezione).
 
 Contenuti attuali: **Libro 1 – Reti** (10 capitoli).
 

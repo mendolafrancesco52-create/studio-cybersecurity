@@ -29,25 +29,25 @@ pre{background:#111;color:#f2f2ef;padding:16px 86px 16px 18px;border-radius:10px
 pre code{background:none;color:#f2f2ef;padding:0;border-radius:0;font-size:16px;line-height:1.6;white-space:pre;overflow-wrap:normal}
 .wrap{max-width:740px;margin:0 auto;padding:0 max(5vw,18px)}
 /* testata e navigazione */
-header.top{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:2px solid var(--ink)}
-.logo{display:flex;align-items:center;gap:10px;flex:1;font-weight:700;font-size:17px}
-.logo svg{flex:none}
-.nav{display:flex;gap:6px}
-.nav button{background:none;border:2px solid transparent;border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px;display:flex;align-items:center;gap:6px}
-.nav button:hover{background:var(--pl)}
-.nav button[aria-current=true]{border-color:var(--ink);font-weight:700}
-.nav .badge{background:var(--y);color:#111;border-radius:999px;font-size:12px;font-weight:700;padding:0 7px;line-height:20px}
+header.top{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--pl2)}
+.logo{font-weight:700;font-size:16px;flex:none}
+.tabs{display:flex;gap:2px;flex:1;min-width:0}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 12px;min-height:46px;font-size:16px;display:flex;align-items:center}
+.tabs button:hover{background:var(--pl)}
+.tabs button[aria-current=true]{border-bottom-color:var(--ink);font-weight:700}
+.tabs .badge{background:var(--y);color:#111;border-radius:999px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px;margin-left:7px}
+.gear{width:46px;height:46px;border:0;background:none;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mut)}
+.gear:hover,.gear[aria-current=true]{background:var(--pl);color:var(--ink)}
 @media(max-width:760px){
-  header.top{padding:12px 0;border-bottom-width:1px}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--pl2);justify-content:space-around;padding:6px 6px max(6px,env(safe-area-inset-bottom))}
-  .nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;flex:1;border:0;border-radius:10px;min-height:56px;position:relative}
-  .nav button[aria-current=true]{background:var(--pl)}
-  .nav .badge{position:absolute;top:2px;left:calc(50% + 6px)}
+  header.top{padding:8px 0}
+  .logo{flex:1}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--pl2);padding:0 0 env(safe-area-inset-bottom)}
+  .tabs button{flex:1;justify-content:center;min-height:60px;border-bottom:0;border-top:2px solid transparent;font-size:16px}
+  .tabs button[aria-current=true]{border-top-color:var(--ink)}
   main{padding-bottom:96px}
   body.focus main{padding-bottom:0}
 }
-@media(min-width:761px){.nav svg{display:none}}
-body.focus header.top,body.focus .nav{display:none}
+body.focus header.top{display:none}
 /* elementi */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 22px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;transition:transform .12s}
 .btn:active{transform:scale(.98)}
@@ -148,8 +148,12 @@ header.top{border-bottom:1px solid var(--pl2)}
 .home{padding-top:clamp(28px,8vh,72px)}
 .home h1{margin:4px 0 6px}
 .pbar{height:4px;margin:22px 0 26px;background:var(--pl2)}
-.rows{margin:36px 0 0}
-.tile{background:none;border-radius:0;border-top:1px solid var(--pl2);padding:16px 2px;margin:0;min-height:60px;justify-content:space-between}
+.rows{margin:28px 0 40px}
+.tile{background:none;border-radius:0;border:0;border-top:1px solid var(--pl2);padding:16px 2px;margin:0;min-height:62px;justify-content:space-between;font-size:18px}
+.tile.cur .tx{font-weight:700}
+.lnk{background:none;border:0;padding:8px 0;font-size:inherit;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:44px}
+.gl{margin:20px 0 0}.gl dt{font-weight:700;margin-top:22px}.gl dd{margin:4px 0 0;color:var(--ink);max-width:62ch}
+.tabs button{padding-left:10px;padding-right:10px}
 .tile:last-child{border-bottom:1px solid var(--pl2)}
 .tile:hover{outline:0;background:none}.tile:hover .tx{text-decoration:underline}
 .foot-note{color:var(--mut);font-size:14px;margin:40px 0 40px;line-height:1.7}
@@ -175,13 +179,14 @@ header.top{border-bottom:1px solid var(--pl2)}
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo">Studio Cybersecurity</div>
-    <nav class="nav" id="nav">
-      <button data-v="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Oggi</button>
-      <button data-v="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M8 6l8 5M16 13l-8 5"/></svg>Percorso</button>
-      <button data-v="review"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="14" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>Ripasso<span class="badge hide" id="rb"></span></button>
-      <button data-v="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Opzioni</button>
+    <div class="logo">Studio</div>
+    <nav class="tabs" id="nav">
+      <button data-v="lez">Lezioni</button>
+      <button data-v="qlist">Quiz<span class="badge hide" id="rb"></span></button>
+      <button data-v="pra" id="tpra">Esercitazioni</button>
+      <button data-v="gl">Glossario</button>
     </nav>
+    <button class="gear" data-v="set" id="gear" aria-label="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   </header>
 </div>
 <main id="app"><div class="wrap"><h1>Carico le lezioni…</h1><p class="mut">Un attimo.</p></div></main>
@@ -203,7 +208,7 @@ const PC_ICON=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 const BOOK_ICON=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>`;
 const TARGET=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>`;
 
-let book=null,S=fresh(),view="home",ctx={};
+let book=null,S=fresh(),view="lez",ctx={};
 function fresh(){return{v:2,pos:{ch:0,card:0},seen:{},fatto:{},chDone:{},quiz:{},flash:{},days:[],log:[],at:0,wiped:0,fs:18,timerOff:false,device:"auto"}}
 function logEv(e){S.log.push({t:Date.now(),e})}
 const LOCAL_KEYS=["fs","timerOff","device"];
@@ -212,8 +217,8 @@ const LOCAL_KEYS=["fs","timerOff","device"];
 const mqNarrow=matchMedia("(max-width:760px)"),mqTouch=matchMedia("(pointer:coarse)");
 function phone(){if(S.device==="phone")return true;if(S.device==="pc")return false;return mqNarrow.matches||(mqTouch.matches&&innerWidth<1100)}
 const isPr=c=>c.kind==="pratica";
-function allowed(ch){return ch.cards.map((c,i)=>i).filter(i=>!(phone()&&isPr(ch.cards[i])))}
-function pendingPractice(){const out=[];book.chapters.forEach((ch,ci)=>{const started=S.chDone[ch.id]||ch.cards.some((c,i)=>S.seen[ch.id+"-"+i]);if(!started)return;ch.cards.forEach((c,i)=>{if(isPr(c)&&!S.fatto[ch.id+"-"+i])out.push({ci,i,ch})})});return out}
+function allowed(ch){return ch.cards.map((c,i)=>i).filter(i=>!isPr(ch.cards[i]))}
+function exercises(){const out=[];book.chapters.forEach((ch,ci)=>{const i=ch.cards.findIndex(isPr);if(i>=0)out.push({ci,i,ch,done:!!S.fatto[ch.id+"-"+i]})});return out}
 
 /* ---------- salvataggio ---------- */
 let db=null,uid=null,ready=false,saving=false,again=false;
@@ -259,7 +264,7 @@ async function connect(){
   try{const c=window.claude;if(!c||!c.use)return;db=await c.use("db");const u=await c.use("user");if(!db||!u)return;uid=await u.id();if(!uid)return;
     const snap=await Promise.race([db.collection("data/users/"+uid).doc("progresso").get(),new Promise((_,r)=>setTimeout(()=>r("timeout"),10000))]);
     if(snap.exists)adopt(JSON.parse(snap.data().json||"{}"))
-    ready=true;save();if(!["study","quiz","review"].includes(view))render();
+    ready=true;save();if(!["study","quiz","review","prac"].includes(view))render();
   }catch(e){}
 }
 
@@ -271,8 +276,10 @@ function curCh(){return book.chapters[S.pos.ch]}
 function chProgress(ch){const al=allowed(ch);const d=al.filter(i=>S.seen[ch.id+"-"+i]).length;return{d,n:al.length}}
 function readMin(c){const w=JSON.stringify(c.b).split(/\s+/).length;return Math.max(1,Math.round(w/170))+(isPr(c)?4:0)}
 function chMin(ch){return allowed(ch).reduce((s,i)=>s+readMin(ch.cards[i]),0)+4}
+function startCard(ci){const ch=book.chapters[ci],al=allowed(ch);const nx=al.find(i=>!S.seen[ch.id+"-"+i]);return nx===undefined?al[0]:nx}
 function normPos(){const ch=curCh(),al=allowed(ch);if(al.includes(S.pos.card))return;const nx=al.find(i=>i>S.pos.card);S.pos.card=nx===undefined?al[al.length-1]:nx}
-function setNav(){document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===view));const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
+const TAB={lez:"lez",study:"lez",qlist:"qlist",quiz:"qlist",review:"qlist",pra:"pra",prac:"pra",gl:"gl",glc:"gl"};
+function setNav(){const t=TAB[view];document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===t));$("#gear").setAttribute("aria-current",view==="set");$("#tpra").classList.toggle("hide",phone());const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
 function foot(html){const f=$("#foot");if(!html){f.classList.add("hide");return}f.classList.remove("hide");$("#footin").innerHTML=html}
 function go(v,c){view=v;ctx=c||{};render();scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -280,108 +287,109 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 /* ---------- viste ---------- */
 function render(){
   document.documentElement.style.setProperty("--fs",S.fs+"px");
-  document.body.classList.toggle("focus",["study","quiz","review"].includes(view));
+  if(phone()&&(view==="pra"||view==="prac"))view="lez";
+  document.body.classList.toggle("focus",["study","quiz","review","prac"].includes(view));
   if(!book)return;setNav();
   const a=$("#app");
-  if(view==="home"){a.innerHTML=home();foot("")}
-  else if(view==="map"){a.innerHTML=map();foot("")}
+  if(view==="lez"){a.innerHTML=lez();foot("")}
+  else if(view==="qlist"){a.innerHTML=qlist();foot("")}
+  else if(view==="pra"){a.innerHTML=pra();foot("")}
+  else if(view==="gl"){a.innerHTML=gl();foot("")}
+  else if(view==="glc"){a.innerHTML=glc();foot("")}
   else if(view==="study")study();
   else if(view==="quiz")quiz();
   else if(view==="review")review();
+  else if(view==="prac")prac();
   else if(view==="set"){a.innerHTML=settings();foot("")}
   bindCopy();
 }
-function home(){
-  normPos();
-  const ch=curCh(),p=chProgress(ch),dn=due().length,done=Object.keys(S.chDone).length,st=streak(),pend=pendingPractice(),ph=phone();
-  const allDone=done===book.chapters.length;
-  const tot=book.chapters.length;
-  let main;
-  if(allDone) main=`<p class="mut">Libro 1 completato</p><h1>Grande lavoro.</h1><p class="mut">Ora conta il ripasso: fissa i concetti.</p><button class="btn y wide" data-go="review">Vai al ripasso</button>`;
-  else main=`<p class="mut">Capitolo ${ch.n} di ${tot}</p><h1>${esc(ch.title)}</h1><p class="mut">${p.n} schede e quiz · circa ${chMin(ch)} min</p>
-    <div class="pbar" aria-label="Avanzamento capitolo"><span style="width:${Math.round(p.d/p.n*100)}%"></span></div>
-    <button class="btn y wide" data-go="study">${p.d?"Riprendi":"Inizia"}</button>`;
-  let rows="";
-  if(dn) rows+=`<button class="tile" data-go="review"><span class="tx">Ripasso</span><span class="mut">${dn} ${dn===1?"carta":"carte"} →</span></button>`;
-  if(pend.length){
-    if(ph) rows+=`<div class="tile"><span class="tx">Esercizi al computer</span><span class="mut">${pend.length} in attesa</span></div>`;
-    else rows+=`<button class="tile" data-practice="${pend[0].ci}:${pend[0].i}"><span class="tx">Esercizi pratici</span><span class="mut">${pend.length} da fare →</span></button>`;
-  }
-  return `<div class="wrap home in">${main}<div class="rows">${rows}</div>
-  <p class="foot-note">${done}/${tot} capitoli${st>1?` · ${st} giorni di fila`:""}<br>Esercizi solo sul tuo PC, sulla tua VM o su sistemi autorizzati.</p></div>`;
+function rowsHtml(items){return `<div class="rows">${items.map(x=>`<button class="tile${x.cur?" cur":""}" ${x.attr}><span class="tx">${x.t}</span><span class="mut">${x.r||""}</span></button>`).join("")}</div>`}
+function lez(){
+  let cur=-1;
+  const items=book.chapters.map((c,i)=>{const al=allowed(c),d=al.filter(k=>S.seen[c.id+"-"+k]).length,full=d===al.length;if(cur<0&&!full)cur=i;
+    return{t:`${c.n}. ${esc(c.title)}`,r:full?"✓":d?`${d}/${al.length}`:"",attr:`data-lez="${i}"`}});
+  if(cur>=0){items[cur].cur=true;items[cur].r=(items[cur].r?items[cur].r+" · ":"")+"continua →"}
+  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro 1 · Reti</p>${rowsHtml(items)}</div>`;
 }
-function map(){
-  let h=`<div class="wrap"><h1 class="in">Il percorso</h1><p class="mut">Tocca un capitolo per aprirlo. Puoi tornare indietro quando vuoi.</p>`;
-  for(const b of BOOKS){
-    if(b.soon){h+=`<p class="booktag soon"><span>Libro ${b.n} · ${esc(b.title)}</span><span>in arrivo</span></p>`;continue}
-    const done=book.chapters.filter(c=>S.chDone[c.id]).length;
-    h+=`<p class="booktag"><span>Libro ${b.n} · ${esc(b.title)}</span><span class="mut">${done}/${book.chapters.length}</span></p><div class="map">`+book.chapters.map((c,i)=>{const p=chProgress(c);const cls=S.chDone[c.id]?"done":i===S.pos.ch?"cur":"";
-      const pr=c.cards.filter(isPr).length,prDone=c.cards.filter((x,k)=>isPr(x)&&S.fatto[c.id+"-"+k]).length;
-      const info=S.chDone[c.id]?`Completato · quiz ${S.quiz[c.id]||0}/5${pr?` · pratica ${prDone}/${pr}`:""}`:p.d?`${p.d} di ${p.n} schede`:`${p.n} schede · circa ${chMin(c)} min`;
-      return `<button class="node ${cls}" data-ch="${i}"><i>${S.chDone[c.id]?"✓":""}</i><span>${c.n}. ${esc(c.title)}<small>${info}</small></span></button>`}).join("")+`</div>`;
-  }
-  return h+`</div>`;
+function qlist(){
+  const dn=due().length;let items=[];
+  if(dn)items.push({t:"Ripasso",r:`${dn} ${dn===1?"carta":"carte"} →`,attr:'data-go="review"',cur:true});
+  book.chapters.forEach((c,i)=>items.push({t:`${c.n}. ${esc(c.title)}`,r:S.quiz[c.id]!=null?`${S.quiz[c.id]}/${c.quiz.length}`:"",attr:`data-quiz="${i}"`}));
+  return `<div class="wrap in"><h1>Quiz</h1><p class="mut">Risposta multipla e vero o falso, con la correzione subito.</p>${rowsHtml(items)}</div>`;
+}
+function gl(){
+  const items=book.chapters.map((c,i)=>({t:`${c.n}. ${esc(c.title)}`,r:`${c.gloss.length} termini`,attr:`data-gl="${i}"`}));
+  return `<div class="wrap in"><h1>Glossario</h1><p class="mut">I termini di ogni lezione, spiegati in modo semplice.</p>${rowsHtml(items)}</div>`;
+}
+function glc(){
+  const c=book.chapters[ctx.ch||0],n=book.chapters.length,i=ctx.ch||0;
+  return `<div class="wrap in"><p class="mut"><button class="lnk" data-go="gl">← Glossario</button></p><h1>${c.n}. ${esc(c.title)}</h1><dl class="gl">${c.gloss.map(g=>`<dt>${esc(g.t)}</dt><dd>${inl(g.d)}</dd>`).join("")}</dl>
+  <div class="row" style="margin:28px 0 40px">${i>0?`<button class="btn sec" data-gl="${i-1}">←</button>`:""}${i<n-1?`<button class="btn sec" data-gl="${i+1}" style="flex:1">Capitolo ${i+2} →</button>`:""}</div></div>`;
+}
+function pra(){
+  const ex=exercises();let cur=ex.findIndex(e=>!e.done);
+  const items=ex.map((e,k)=>({t:`${e.ch.n}. ${esc(e.ch.title)}`,r:e.done?"✓":k===cur?"da fare →":"",attr:`data-prac="${k}"`,cur:k===cur}));
+  return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Pratica passo passo, solo sul tuo PC, sulla tua macchina virtuale o su sistemi autorizzati.</p>${rowsHtml(items)}</div>`;
 }
 function blocksHtml(bs){return bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t==="code"?`<pre><button class="copy">Copia</button><code>${esc(b.s)}</code></pre>`:`<${b.t}${b.t==="ol"&&b.start>1?` start="${b.start}"`:""}>${b.items.map(i=>`<li>${inl(i)}</li>`).join("")}</${b.t}>`).join("")}
-function topBar(ch,idx,total,left,right){
-  return `<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="home" aria-label="Esci e torna a Oggi"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line" aria-hidden="true"><span style="width:${Math.round((idx+1)/total*100)}%"></span></div></div><p class="mut sub"><span>${left}</span><span>${right||""}</span></p></div></div>`;
+function topBar(ch,idx,total,left,right,back){
+  return `<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="${back||"lez"}" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line" aria-hidden="true"><span style="width:${Math.round((idx+1)/total*100)}%"></span></div></div><p class="mut sub"><span>${left}</span><span>${right||""}</span></p></div></div>`;
 }
 function study(){
   normPos();
-  const ch=curCh(),al=allowed(ch),i=S.pos.card,pos=al.indexOf(i),c=ch.cards[i],key=ch.id+"-"+i;
-  const only=ctx.only, total=only?1:al.length+1;
+  const ch=curCh(),al=allowed(ch),i=S.pos.card,pos=al.indexOf(i),c=ch.cards[i],key=ch.id+"-"+i,total=al.length;
   S.seen[key]=1;markDay();save();
-  const pr=isPr(c),ph=phone();
-  const intro=pos===0&&!only?`<p class="goal">${inl(ch.goal)}</p>`:"";
-  const skipped=ph&&!only&&ch.cards.some((x,k)=>isPr(x)&&al.indexOf(k)===-1&&k>i&&(al[pos+1]===undefined||k<al[pos+1]));
-  $("#app").innerHTML=topBar(ch,only?0:pos,total,`Cap. ${ch.n} · ${esc(ch.title)}`,`${only?"":`${pos+1} di ${al.length}`} · ~${readMin(c)} min`)+`<div class="wrap card in">${intro}
-  <p class="kind">${pr?"Pratica al computer":"Teoria"}</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b)}
-  ${pr?`<details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(s=>`<li>${inl(s)}</li>`).join("")}</ul></details>
-  <button class="fatto ${S.fatto[key]?"on":""}" id="fatto" aria-pressed="${!!S.fatto[key]}"><i>${S.fatto[key]?"✓":""}</i><span><b>Fatto!</b><br><span class="mut">${S.fatto[key]?"Esercizio completato":"Tocca quando hai finito l'esercizio"}</span></span></button>`:""}
-  ${skipped?`<p class="note">Dopo questa scheda c'è un esercizio da fare al computer. Lo ritrovi in "Oggi" dal PC.</p>`:""}</div>`;
+  const intro=pos===0?`<p class="goal">${inl(ch.goal)}</p>`:"";
+  $("#app").innerHTML=topBar(ch,pos,total,`${ch.n}. ${esc(ch.title)}`,`${pos+1} di ${total} · ~${readMin(c)} min`,"lez")+`<div class="wrap card in">${intro}<h2>${esc(c.h)}</h2>${blocksHtml(c.b)}<p class="note"><button class="lnk" data-gl="${S.pos.ch}">Termini di questo capitolo</button></p></div>`;
   const last=pos===al.length-1;
-  if(only) foot(`<button class="btn sec" data-go="home">Più tardi</button><button class="btn ${S.fatto[key]?"y":""}" id="nextc">${S.fatto[key]?"Fatto, torna a Oggi":"Torna a Oggi"}</button>`);
-  else foot(`${pos>0?`<button class="btn sec" id="prev" aria-label="Scheda precedente">←</button>`:""}<button class="btn ${last?"y":""}" id="nextc">${last?(S.chDone[ch.id]?"Rifai il mini-quiz":"Vai al mini-quiz"):"Avanti"} →</button>`);
+  foot(`${pos>0?`<button class="btn sec" id="prev" aria-label="Scheda precedente">←</button>`:""}<button class="btn ${last?"y":""}" id="nextc">${last?"Fai il quiz":"Avanti"} →</button>`);
   $("#prev")&&($("#prev").onclick=()=>{S.pos.card=al[pos-1];save();study();scrollTo(0,0)});
-  $("#nextc").onclick=()=>{if(only){go("home");return}if(last)go("quiz");else{S.pos.card=al[pos+1];save();study();scrollTo(0,0)}};
-  $("#fatto")&&($("#fatto").onclick=()=>{if(S.fatto[key])delete S.fatto[key];else{S.fatto[key]=today();logEv("Esercizio fatto: cap. "+ch.n+", "+c.h)}save();study()});
-  bindTimer();bindCopy();
+  $("#nextc").onclick=()=>{if(last)go("quiz");else{S.pos.card=al[pos+1];save();study();scrollTo(0,0)}};
+  bindCopy();
+}
+function prac(){
+  const ex=exercises(),e=ex[ctx.k||0],ch=e.ch,c=ch.cards[e.i],key=ch.id+"-"+e.i,k=ctx.k||0;
+  markDay();
+  $("#app").innerHTML=topBar(ch,k,ex.length,`${ch.n}. ${esc(ch.title)}`,`${k+1} di ${ex.length}`,"pra")+`<div class="wrap card in"><p class="kind">Esercizio · al computer</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b)}
+  <details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(x=>`<li>${inl(x)}</li>`).join("")}</ul></details>
+  <button class="fatto ${S.fatto[key]?"on":""}" id="fatto" aria-pressed="${!!S.fatto[key]}"><i>${S.fatto[key]?"✓":""}</i><span><b>Fatto!</b></span></button></div>`;
+  const hasNext=k<ex.length-1;
+  foot(`${k>0?`<button class="btn sec" id="prev" aria-label="Esercizio precedente">←</button>`:""}<button class="btn ${S.fatto[key]?"y":""}" id="nextc">${hasNext?"Prossimo esercizio →":"Elenco esercizi"}</button>`);
+  $("#prev")&&($("#prev").onclick=()=>{ctx.k=k-1;prac();scrollTo(0,0)});
+  $("#nextc").onclick=()=>{if(hasNext){ctx.k=k+1;prac();scrollTo(0,0)}else go("pra")};
+  $("#fatto").onclick=()=>{if(S.fatto[key])delete S.fatto[key];else{S.fatto[key]=today();logEv("Esercizio fatto: cap. "+ch.n+", "+c.h)}save();prac()};
+  bindCopy();
 }
 function quiz(){
-  const ch=curCh(),al=allowed(ch);
+  const ch=curCh();
   if(!ctx.qs){ctx.qs=ch.quiz.map((q,i)=>({i,ord:shuffle(q.o.map((_,k)=>k))}));ctx.k=0;ctx.right=0;ctx.first={};ctx.ans=null}
   if(ctx.k>=ctx.qs.length)return quizEnd(ch);
   const it=ctx.qs[ctx.k],q=ch.quiz[it.i],L="ABCD",retry=ctx.k>=ch.quiz.length;
-  $("#app").innerHTML=topBar(ch,al.length,al.length+1,`Cap. ${ch.n} · Mini-quiz`,retry?"Riproviamo":`Domanda ${ctx.k+1} di ${ch.quiz.length}`)+`<div class="wrap card in"><span class="kind">${retry?"Seconda possibilità":"Mini-quiz"}</span><h2>${inl(q.q)}</h2>
+  $("#app").innerHTML=topBar(ch,Math.min(ctx.k,ch.quiz.length-1),ch.quiz.length,`${ch.n}. ${esc(ch.title)}`,retry?"Riproviamo":`${ctx.k+1} di ${ch.quiz.length}`,"qlist")+`<div class="wrap card in"><h2>${inl(q.q)}</h2>
   ${it.ord.map((k,n)=>{let cl="";if(ctx.ans!==null){if(k===q.a)cl="ok";else if(k===ctx.ans)cl="no"}return `<button class="opt ${cl}" data-k="${k}" ${ctx.ans!==null?"disabled":""}><span class="l">${cl==="ok"?"✓":cl==="no"?"✕":L[n]}</span><span>${inl(q.o[k])}</span></button>`}).join("")}
-  ${ctx.ans!==null?`<div class="fb in">${ctx.ans===q.a?`<b class="ok">Giusto!</b>`:`<b class="no">Non ancora.</b> La risposta giusta è quella in verde.`} ${inl(q.x)}</div>`:`<p class="kbd">Puoi anche premere 1, 2, 3 o 4</p>`}</div>`;
+  ${ctx.ans!==null?`<div class="fb in">${ctx.ans===q.a?`<b class="ok">Giusto!</b>`:`<b class="no">Non ancora.</b> La risposta giusta è quella in verde.`} ${inl(q.x)}</div>`:`<p class="kbd">Dal PC puoi rispondere anche con i tasti 1, 2, 3, 4</p>`}</div>`;
   foot(ctx.ans!==null?`<button class="btn y" id="qn">${ctx.ans===q.a?"Avanti →":"Ok, la ritrovo alla fine →"}</button>`:"");
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
   $("#qn")&&($("#qn").onclick=nextQ);
-  bindTimer();
 }
 function answer(k){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==null)return;ctx.ans=k;if(!(it.i in ctx.first)){ctx.first[it.i]=k===q.a;if(k===q.a)ctx.right++}quiz()}
 function nextQ(){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==q.a)ctx.qs.push({i:it.i,ord:shuffle(it.ord)});ctx.k++;ctx.ans=null;quiz();scrollTo(0,0)}
 function quizEnd(ch){
-  const first=!S.chDone[ch.id];S.chDone[ch.id]=S.chDone[ch.id]||today();logEv("Quiz cap. "+ch.n+": "+ctx.right+"/5"+(first?" (capitolo completato)":""));S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,ctx.right);
+  const first=!S.chDone[ch.id];S.chDone[ch.id]=S.chDone[ch.id]||today();logEv("Quiz cap. "+ch.n+": "+ctx.right+"/"+ch.quiz.length+(first?" (capitolo completato)":""));S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,ctx.right);
   const t=today();ch.flash.forEach(f=>{if(!S.flash[f.id])S.flash[f.id]={box:0,due:addDays(t,1)}});
   const ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
-  if(first&&hasNext)S.pos={ch:ni,card:0};
   save();
-  const pr=ch.cards.filter((x,k)=>isPr(x)&&!S.fatto[ch.id+"-"+k]).length;
-  $("#app").innerHTML=`<div class="wrap card in" style="text-align:center"><h1>Capitolo ${ch.n} completato!</h1><p class="big">${ctx.right}/5</p><p>${ctx.right>=4?"Ottimo: le basi ci sono.":ctx.right>=3?"Bene. Le domande sbagliate le hai già riviste.":"Va benissimo così: hai rivisto le risposte giuste, e nei prossimi giorni le ritrovi nel ripasso."}</p>
-  <p class="mut">${ch.flash.length} nuove carte nel ripasso, da domani.</p>
-  ${pr&&phone()?`<p class="mut">Gli esercizi pratici ti aspettano al computer.</p>`:""}
-  </div>`;
-  foot(`<button class="btn sec" data-go="home">Oggi</button>${hasNext?`<button class="btn y" id="nx">Capitolo ${ni+1} →</button>`:""}`);
-  $("#nx")&&($("#nx").onclick=()=>{S.pos={ch:ni,card:0};save();go("study")});
+  $("#app").innerHTML=`<div class="wrap card in" style="text-align:center;padding-top:15vh"><p class="mut">Quiz · ${ch.n}. ${esc(ch.title)}</p><p class="big">${ctx.right}/${ch.quiz.length}</p><p>${ctx.right>=ch.quiz.length-1?"Ottimo: le basi ci sono.":ctx.right>=ch.quiz.length*.6?"Bene. Le domande sbagliate le hai già riviste.":"Va benissimo così: nei prossimi giorni le ritrovi nel ripasso."}</p>
+  <p class="mut">${ch.flash.length} carte nel ripasso, da domani.</p></div>`;
+  foot(`<button class="btn sec" data-go="qlist">Quiz</button>${hasNext?`<button class="btn y" id="nx">Lezione ${ni+1} →</button>`:""}`);
+  $("#nx")&&($("#nx").onclick=()=>{S.pos={ch:ni,card:startCard(ni)};save();go("study")});
 }
 function review(){
   const list=ctx.list||(ctx.list=shuffle(due()),ctx.k=0,ctx.flip=false,ctx.ok=0,ctx.list);
-  if(!list.length){$("#app").innerHTML=`<div class="wrap in"><h1>Niente da ripassare oggi.</h1><p>Le carte arrivano qui quando completi un capitolo e tornano a intervalli: 1, 2, 4, 8, 16 giorni. Così restano in memoria senza fatica.</p><button class="btn y" data-go="home">Torna a Oggi</button></div>`;foot("");document.body.classList.remove("focus");return}
-  if(ctx.k>=list.length){$("#app").innerHTML=`<div class="wrap card in" style="text-align:center"><h1>Ripasso fatto!</h1><p class="big">${ctx.ok}/${list.length}</p><p>Le carte che non sapevi tornano domani. Le altre tra qualche giorno.</p></div>`;markDay();save();foot(`<button class="btn y" data-go="home">Torna a Oggi</button>`);ctx.list=null;return}
+  if(!list.length){$("#app").innerHTML=`<div class="wrap in"><h1>Niente da ripassare oggi.</h1><p>Le carte arrivano qui quando fai il quiz di un capitolo e tornano a intervalli: 1, 2, 4, 8, 16 giorni. Così restano in memoria senza fatica.</p><button class="btn y" data-go="qlist">Torna ai quiz</button></div>`;foot("");document.body.classList.remove("focus");return}
+  if(ctx.k>=list.length){$("#app").innerHTML=`<div class="wrap card in" style="text-align:center"><h1>Ripasso fatto!</h1><p class="big">${ctx.ok}/${list.length}</p><p>Le carte che non sapevi tornano domani. Le altre tra qualche giorno.</p></div>`;markDay();save();foot(`<button class="btn y" data-go="qlist">Torna ai quiz</button>`);ctx.list=null;return}
   const f=list[ctx.k];
-  $("#app").innerHTML=`<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="home" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line"><span style="width:${Math.round((ctx.k+1)/list.length*100)}%"></span></div></div><p class="mut sub"><span>Ripasso · dal capitolo ${f.ch}</span><span>${ctx.k+1} di ${list.length}</span></p></div></div>
+  $("#app").innerHTML=`<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="qlist" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line"><span style="width:${Math.round((ctx.k+1)/list.length*100)}%"></span></div></div><p class="mut sub"><span>Ripasso · dal capitolo ${f.ch}</span><span>${ctx.k+1} di ${list.length}</span></p></div></div>
   <div class="wrap"><button class="flash in ${ctx.flip?"back":""}" id="fl">${ctx.flip?`<span>${inl(f.b)}<small>${esc(f.f)}</small></span>`:`<span>${inl(f.f)}<small>Prova a ricordare, poi tocca la carta</small></span>`}</button>${ctx.flip?`<p class="mut" style="text-align:center">Com'è andata? Sii sincero: serve a te.</p>`:""}</div>`;
   foot(ctx.flip?`<button class="btn sec" id="no">Non ancora</button><button class="btn y" id="si">Lo sapevo</button>`:`<button class="btn" id="gira">Gira la carta</button>`);
   const flip=()=>{ctx.flip=!ctx.flip;review()};$("#fl").onclick=flip;$("#gira")&&($("#gira").onclick=flip);
@@ -400,14 +408,13 @@ function ghBox(){
   <p class="mut">Il codice resta solo in questo browser e funziona solo su quel repository. Non condividerlo con nessuno.</p>`}</div>`}
 function settings(){
   const d=S.device,ph=phone();
-  return `<div class="wrap in"><h1>Opzioni</h1>
-  <div class="plane"><h2>Dispositivo</h2><p class="mut">Al telefono vedi teoria, quiz e ripasso. Al computer anche gli esercizi pratici. Adesso: <b>${ph?"telefono":"computer"}</b>.</p>
+  return `<div class="wrap in"><h1>Impostazioni</h1>
+  <div class="plane"><h2>Dispositivo</h2><p class="mut">Al telefono vedi lezioni e quiz. Al computer anche la pratica. Adesso: <b>${ph?"telefono":"computer"}</b>.</p>
   <div class="seg" role="group"><button data-dev="auto" aria-pressed="${d==="auto"}">Automatico</button><button data-dev="phone" aria-pressed="${d==="phone"}">Telefono</button><button data-dev="pc" aria-pressed="${d==="pc"}">Computer</button></div></div>
   <div class="plane" style="margin-top:14px"><h2>Dimensione del testo</h2><div class="row"><button class="btn sec" id="fm" aria-label="Testo più piccolo">A−</button><span style="font-size:${S.fs}px;flex:1;text-align:center">Testo di prova</span><button class="btn sec" id="fp" aria-label="Testo più grande">A+</button></div></div>
   ${ghBox()}
   <div class="plane" style="margin:14px 0 36px"><h2>Cancella lo storico</h2><p class="mut">Hai ${S.log.length} attività registrate dal ${S.days[0]?S.days[0].split("-").reverse().join("/"):"primo giorno"}. Lo storico non si cancella mai da solo: solo da qui, con doppia conferma.</p><button class="btn sec" id="rs" style="border-color:var(--no);color:var(--no)">Cancella tutto lo storico</button></div></div>`;
 }
-function bindTimer(){}
 function overlay(h){const o=$("#ov");o.innerHTML=`<div class="plane in">${h}</div>`;o.classList.remove("hide");
   const close=()=>{o.classList.add("hide");o.innerHTML=""};
   return close;
@@ -417,9 +424,11 @@ function bindCopy(){document.querySelectorAll(".copy").forEach(b=>b.onclick=asyn
 /* ---------- eventi ---------- */
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
-  const n=e.target.closest("#nav button");if(n){go(n.dataset.v);return}
-  const c=e.target.closest(".node[data-ch]");if(c){const i=+c.dataset.ch;if(S.pos.ch!==i)S.pos={ch:i,card:0};save();go("study");return}
-  const p=e.target.closest("[data-practice]");if(p){const [ci,i]=p.dataset.practice.split(":").map(Number);S.pos={ch:ci,card:i};save();go("study",{only:true});return}
+  const n=e.target.closest("[data-v]");if(n){go(n.dataset.v);return}
+  const l=e.target.closest("[data-lez]");if(l){const i=+l.dataset.lez;S.pos={ch:i,card:startCard(i)};save();go("study");return}
+  const gc=e.target.closest("[data-gl]");if(gc){go("glc",{ch:+gc.dataset.gl});return}
+  const q=e.target.closest("[data-quiz]");if(q){S.pos.ch=+q.dataset.quiz;save();go("quiz");return}
+  const p=e.target.closest("[data-prac]");if(p){go("prac",{k:+p.dataset.prac});return}
   const dv=e.target.closest("[data-dev]");if(dv){S.device=dv.dataset.dev;save();render();return}
   if(view==="set"){
     if(e.target.id==="fm"){S.fs=Math.max(15,S.fs-1);save();render()}
@@ -430,7 +439,7 @@ document.addEventListener("click",e=>{
         try{localStorage.setItem("cyb-state",JSON.stringify(S))}catch(e){}
         if(db&&uid&&ready)push();
         if(gh.token()){try{await gh.pull();await gh.put(gh.clean(S),"Storico cancellato su richiesta");gh.set("ok")}catch(e){gh.set("err")}}
-        close();go("home")}}
+        close();go("lez")}}
     if(e.target.id==="ghsave"){const v=$("#ghtok").value.trim();if(!v)return;try{localStorage.setItem("cyb-gh",v)}catch(e){}$("#ghs").textContent="Controllo il collegamento…";gh.sync().then(()=>render())}
     if(e.target.id==="ghnow")gh.sync();
     if(e.target.id==="ghoff"){try{localStorage.removeItem("cyb-gh")}catch(e){}gh.set("off");render()}
@@ -438,15 +447,15 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
   if(e.target.closest("input,textarea")||!$("#ov").classList.contains("hide"))return;
-  if(view==="study"){if(e.key==="ArrowRight"||e.key==="Enter")$("#nextc")?.click();if(e.key==="ArrowLeft")$("#prev")?.click()}
+  if(view==="study"||view==="prac"){if(e.key==="ArrowRight"||e.key==="Enter")$("#nextc")?.click();if(e.key==="ArrowLeft")$("#prev")?.click()}
   if(view==="quiz"){if(ctx.ans===null&&"1234".includes(e.key)&&e.key){const b=document.querySelectorAll(".opt")[+e.key-1];b&&b.click()}else if(ctx.ans!==null&&(e.key==="Enter"||e.key==="ArrowRight"))$("#qn")?.click()}
   if(view==="review"){if(e.key===" "||e.key==="Enter"){e.preventDefault();(ctx.flip?$("#si"):$("#gira"))?.click()}}
 });
-const onDev=()=>{if(book&&S.device==="auto"&&!["quiz","review"].includes(view))render()};
+const onDev=()=>{if(book&&S.device==="auto"&&!["quiz","review","prac"].includes(view))render()};
 mqNarrow.addEventListener?.("change",onDev);
 
 loadLocal();
-fetch(BOOKS[0].file).then(r=>r.json()).then(b=>{book=b;render();connect();if(gh.token())gh.sync().then(()=>{if(!["study","quiz","review"].includes(view))render()})}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
+fetch(BOOKS[0].file).then(r=>r.json()).then(b=>{book=b;render();connect();if(gh.token())gh.sync().then(()=>{if(!["study","quiz","review","prac"].includes(view))render()})}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
 }
 </script>
 </body>
