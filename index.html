@@ -36,8 +36,6 @@ header.top{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom
 .tabs button:hover{background:var(--pl)}
 .tabs button[aria-current=true]{border-bottom-color:var(--ink);font-weight:700}
 .tabs .badge{background:var(--y);color:#111;border-radius:999px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px;margin-left:7px}
-.gear{width:46px;height:46px;border:0;background:none;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mut)}
-.gear:hover,.gear[aria-current=true]{background:var(--pl);color:var(--ink)}
 @media(max-width:760px){
   header.top{padding:8px 0}
   .logo{flex:1}
@@ -194,7 +192,6 @@ header.top{border-bottom:1px solid var(--pl2)}
       <button data-v="pra" id="tpra">Esercitazioni</button>
       <button data-v="gl">Glossario</button>
     </nav>
-    <button class="gear" data-v="set" id="gear" aria-label="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   </header>
 </div>
 <main id="app"><div class="wrap"><h1>Carico le lezioni…</h1><p class="mut">Un attimo.</p></div></main>
@@ -223,7 +220,7 @@ const LOCAL_KEYS=["fs","timerOff","device"];
 
 /* ---------- dispositivo ---------- */
 const mqNarrow=matchMedia("(max-width:760px)"),mqTouch=matchMedia("(pointer:coarse)");
-function phone(){if(S.device==="phone")return true;if(S.device==="pc")return false;return mqNarrow.matches||(mqTouch.matches&&innerWidth<1100)}
+function phone(){S.device="auto";return mqNarrow.matches||(mqTouch.matches&&innerWidth<1100)}
 const isPr=c=>c.kind==="pratica";
 function allowed(ch){return ch.cards.map((c,i)=>i).filter(i=>!isPr(ch.cards[i]))}
 function exercises(){const out=[];book.chapters.forEach((ch,ci)=>{const i=ch.cards.findIndex(isPr);if(i>=0)out.push({ci,i,ch,done:!!S.fatto[ch.id+"-"+i],locked:!unlocked(ci)})});return out}
@@ -236,7 +233,7 @@ function norm(x){/* versioni vecchie: il capitolo conta come superato solo con a
   for(const id of Object.keys(x.quiz))x.quiz[id]=Math.round(x.quiz[id]/7*100);
   x.v=3;return x}
 function loadLocal(){try{const r=localStorage.getItem("cyb-state");if(r)S=Object.assign(fresh(),norm(JSON.parse(r)))}catch(e){}}
-function save(){S.at=Date.now();try{localStorage.setItem("cyb-state",JSON.stringify(S))}catch(e){}if(db&&uid&&ready)push();gh.schedule()}
+function save(){S.at=Date.now();try{localStorage.setItem("cyb-state",JSON.stringify(S))}catch(e){}if(db&&uid&&ready)push()}
 /* unione di due storici: non si perde nulla */
 function adopt(remote){remote=norm(remote);/* se l'altro lato ha cancellato lo storico dopo di noi, vince la cancellazione */
   if((remote.wiped||0)>(S.wiped||0)){const k={};for(const x of LOCAL_KEYS)k[x]=S[x];S=Object.assign(fresh(),remote,k)}
@@ -251,26 +248,6 @@ function merge(a,b){const o=Object.assign(fresh(),a);
   o.wiped=Math.max(a.wiped||0,b.wiped||0);o.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();
   const seen=new Set,log=[];for(const x of [...(a.log||[]),...(b.log||[])]){const k=x.t+"|"+x.e;if(!seen.has(k)){seen.add(k);log.push(x)}}o.log=log.sort((x,y)=>x.t-y.t);
   for(const k of LOCAL_KEYS)o[k]=a[k];return o}
-/* ---------- sincronizzazione con GitHub (solo fuori da Claude) ---------- */
-const gh={repo:"mendolafrancesco52-create/studio-cybersecurity-dati",path:"progressi.json",sha:null,timer:null,busy:false,state:"off",last:0,
-  token(){try{return localStorage.getItem("cyb-gh")||""}catch(e){return""}},
-  url(){return `https://api.github.com/repos/${this.repo}/contents/${this.path}`},
-  hdr(){return{Authorization:"Bearer "+this.token(),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}},
-  enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o,null,1))))},
-  dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.replace(/\n/g,"")))))},
-  async pull(){const r=await fetch(this.url()+"?t="+Date.now(),{headers:this.hdr(),cache:"no-store"});if(r.status===404){this.sha=null;return null}if(!r.ok)throw r.status;const j=await r.json();this.sha=j.sha;return this.dec(j.content)},
-  async put(o,msg){const body={message:msg||"Progressi aggiornati",content:this.enc(o)};if(this.sha)body.sha=this.sha;const r=await fetch(this.url(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},this.hdr()),body:JSON.stringify(body)});if(r.status===409||r.status===422)return "conflict";if(!r.ok)throw r.status;const j=await r.json();this.sha=j.content.sha;return "ok"},
-  clean(o){const c=Object.assign({},o);for(const k of LOCAL_KEYS)delete c[k];return c},
-  async sync(){if(!this.token()||this.busy)return;this.busy=true;this.set("sync");
-    try{for(let n=0;n<3;n++){const remote=await this.pull();if(remote){adopt(remote);try{localStorage.setItem("cyb-state",JSON.stringify(S))}catch(e){}}
-        if(await this.put(this.clean(S))==="ok")break}
-      this.last=Date.now();this.set("ok")}catch(e){this.set(e===401||e===403?"auth":navigator.onLine===false?"offline":"err")}
-    this.busy=false},
-  schedule(){if(!this.token())return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.sync(),2500)},
-  set(st){this.state=st;const el=$("#ghs");if(el)el.textContent=this.label()},
-  label(){return{off:"Non collegato",sync:"Sincronizzo…",ok:"Salvato su GitHub"+(this.last?" alle "+new Date(this.last).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):""),auth:"Token non valido o scaduto: incollane uno nuovo",offline:"Sei offline: salvo qui e sincronizzo appena torni online",err:"GitHub non risponde: riprovo al prossimo salvataggio"}[this.state]}
-};
-addEventListener("online",()=>gh.sync());
 async function push(){if(saving){again=true;return}saving=true;try{await db.collection("data/users/"+uid).doc("progresso").set({json:JSON.stringify(S),at:Date.now()})}catch(e){}saving=false;if(again){again=false;push()}}
 function score(x){return Object.keys(x.seen||{}).length+Object.keys(x.fatto||{}).length*2+Object.keys(x.chDone||{}).length*10+(x.days||[]).length}
 async function connect(){
@@ -293,7 +270,7 @@ function chMin(ch){return allowed(ch).reduce((s,i)=>s+readMin(ch.cards[i]),0)+4}
 function startCard(ci){const ch=book.chapters[ci],al=allowed(ch);const nx=al.find(i=>!S.seen[ch.id+"-"+i]);return nx===undefined?al[0]:nx}
 function normPos(){const ch=curCh(),al=allowed(ch);if(al.includes(S.pos.card))return;const nx=al.find(i=>i>S.pos.card);S.pos.card=nx===undefined?al[al.length-1]:nx}
 const TAB={lez:"lez",study:"lez",qlist:"qlist",quiz:"qlist",review:"qlist",pra:"pra",prac:"pra",gl:"gl",glc:"gl"};
-function setNav(){const t=TAB[view];document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===t));$("#gear").setAttribute("aria-current",view==="set");$("#tpra").classList.toggle("hide",phone());const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
+function setNav(){const t=TAB[view];document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===t));$("#tpra").classList.toggle("hide",phone());const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
 function foot(html){const f=$("#foot");if(!html){f.classList.add("hide");return}f.classList.remove("hide");$("#footin").innerHTML=html}
 function go(v,c){view=v;ctx=c||{};render();scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -301,7 +278,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 /* ---------- viste ---------- */
 function render(){
   hideTerm();
-  document.documentElement.style.setProperty("--fs",S.fs+"px");
+  document.documentElement.style.setProperty("--fs","18px");
   if(phone()&&(view==="pra"||view==="prac"))view="lez";
   document.body.classList.toggle("focus",["study","quiz","review","prac"].includes(view));
   if(!book)return;setNav();
@@ -315,7 +292,6 @@ function render(){
   else if(view==="quiz")quiz();
   else if(view==="review")review();
   else if(view==="prac")prac();
-  else if(view==="set"){a.innerHTML=settings();foot("")}
   bindCopy();
 }
 function rowsHtml(items){return `<div class="rows">${items.map(x=>`<button class="tile${x.cur?" cur":""}${x.lk?" lk":""}" ${x.attr}><span class="tx">${x.t}</span><span class="mut">${x.r||""}</span></button>`).join("")}</div>`}
@@ -435,25 +411,6 @@ function review(){
   const grade=ok=>{const st=S.flash[f.id]||{box:0};const box=ok?Math.min(st.box+1,INTERVALS.length-1):0;S.flash[f.id]={box,due:addDays(today(),ok?INTERVALS[box]:1)};if(ok)ctx.ok++;ctx.k++;if(ctx.k>=list.length)logEv("Ripasso: "+ctx.ok+"/"+list.length);ctx.flip=false;save();review()};
   $("#si")&&($("#si").onclick=()=>grade(true));$("#no")&&($("#no").onclick=()=>grade(false));
 }
-function ghBox(){
-  if(uid&&ready)return `<div class="plane" style="margin-top:14px"><h2>Salvataggio</h2><p class="mut">Qui dentro Claude i progressi si salvano in automatico nel tuo account. Il salvataggio su GitHub funziona nella versione aperta dal sito GitHub, quella del telefono.</p></div>`;
-  const t=gh.token();
-  return `<div class="plane" style="margin-top:14px"><h2>Salvataggio su GitHub</h2>
-  ${t?`<p><b id="ghs">${gh.label()}</b></p><p class="mut">Ogni progresso viene salvato in automatico nel tuo repository privato <code>studio-cybersecurity-dati</code>, file <code>progressi.json</code>. Su ogni dispositivo che colleghi ritrovi lo stesso storico.</p><div class="row"><button class="btn sec" id="ghnow">Sincronizza ora</button><button class="btn sec" id="ghoff">Scollega questo dispositivo</button></div>`
-  :`<p class="mut">Collega GitHub una volta per dispositivo: da quel momento ogni progresso si salva da solo nel tuo repository privato.</p>
-  <ol style="padding-left:1.2em;margin:0 0 14px"><li>Apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">questa pagina di GitHub</a>.</li><li>Nome: <b>studio</b>. Scadenza: la più lunga che ti propone.</li><li>In <b>Repository access</b> scegli <b>Only select repositories</b> e poi <b>studio-cybersecurity-dati</b>.</li><li>In <b>Permissions → Repository permissions</b> trova <b>Contents</b> e scegli <b>Read and write</b>.</li><li>Premi <b>Generate token</b>, copia il codice che inizia con <code>github_pat_</code> e incollalo qui sotto.</li></ol>
-  <input id="ghtok" type="password" autocomplete="off" placeholder="github_pat_…" style="width:100%;font:16px 'JetBrains Mono',monospace;padding:14px;border-radius:10px;border:2px solid var(--pl2);background:var(--bg);color:var(--ink);margin-bottom:10px">
-  <button class="btn y wide" id="ghsave">Collega</button><p class="mut" id="ghs" style="margin-top:8px"></p>
-  <p class="mut">Il codice resta solo in questo browser e funziona solo su quel repository. Non condividerlo con nessuno.</p>`}</div>`}
-function settings(){
-  const d=S.device,ph=phone();
-  return `<div class="wrap in"><h1>Impostazioni</h1>
-  <div class="plane"><h2>Dispositivo</h2><p class="mut">Al telefono vedi lezioni e quiz. Al computer anche la pratica. Adesso: <b>${ph?"telefono":"computer"}</b>.</p>
-  <div class="seg" role="group"><button data-dev="auto" aria-pressed="${d==="auto"}">Automatico</button><button data-dev="phone" aria-pressed="${d==="phone"}">Telefono</button><button data-dev="pc" aria-pressed="${d==="pc"}">Computer</button></div></div>
-  <div class="plane" style="margin-top:14px"><h2>Dimensione del testo</h2><div class="row"><button class="btn sec" id="fm" aria-label="Testo più piccolo">A−</button><span style="font-size:${S.fs}px;flex:1;text-align:center">Testo di prova</span><button class="btn sec" id="fp" aria-label="Testo più grande">A+</button></div></div>
-  ${ghBox()}
-  <div class="plane" style="margin:14px 0 36px"><h2>Cancella lo storico</h2><p class="mut">Hai ${S.log.length} attività registrate dal ${S.days[0]?S.days[0].split("-").reverse().join("/"):"primo giorno"}. Lo storico non si cancella mai da solo: solo da qui, con doppia conferma.</p><button class="btn sec" id="rs" style="border-color:var(--no);color:var(--no)">Cancella tutto lo storico</button></div></div>`;
-}
 function overlay(h){const o=$("#ov");o.innerHTML=`<div class="plane in">${h}</div>`;o.classList.remove("hide");
   const close=()=>{o.classList.add("hide");o.innerHTML=""};
   return close;
@@ -473,21 +430,6 @@ document.addEventListener("click",e=>{
   const gc=e.target.closest("[data-gl]");if(gc){go("glc",{ch:+gc.dataset.gl});return}
   const q=e.target.closest("[data-quiz]");if(q){S.pos.ch=+q.dataset.quiz;save();go("quiz");return}
   const p=e.target.closest("[data-prac]");if(p){go("prac",{k:+p.dataset.prac});return}
-  const dv=e.target.closest("[data-dev]");if(dv){S.device=dv.dataset.dev;save();render();return}
-  if(view==="set"){
-    if(e.target.id==="fm"){S.fs=Math.max(15,S.fs-1);save();render()}
-    if(e.target.id==="fp"){S.fs=Math.min(24,S.fs+1);save();render()}
-    if(e.target.id==="rs"){const close=overlay(`<h2>Cancellare tutto lo storico?</h2><p>Spariscono progressi, esercizi, quiz e ripasso, qui${gh.token()?" e su GitHub":""}. Non si può annullare.</p><p>Per confermare scrivi <b>CANCELLA</b>:</p><input id="rsin" autocomplete="off" style="width:100%;font:16px inherit;padding:12px;border-radius:10px;border:2px solid var(--pl2);background:var(--bg);color:var(--ink);margin-bottom:12px"><div class="row c"><button class="btn sec" id="rsno">No, lascia stare</button><button class="btn" id="rssi" disabled style="opacity:.4">Cancella</button></div>`);
-      const inp=$("#rsin");inp.oninput=()=>{const ok=inp.value.trim().toUpperCase()==="CANCELLA";$("#rssi").disabled=!ok;$("#rssi").style.opacity=ok?1:.4};
-      $("#rsno").onclick=close;$("#rssi").onclick=async()=>{const k={fs:S.fs,device:S.device,timerOff:S.timerOff};S=Object.assign(fresh(),k);S.at=Date.now();S.wiped=S.at;
-        try{localStorage.setItem("cyb-state",JSON.stringify(S))}catch(e){}
-        if(db&&uid&&ready)push();
-        if(gh.token()){try{await gh.pull();await gh.put(gh.clean(S),"Storico cancellato su richiesta");gh.set("ok")}catch(e){gh.set("err")}}
-        close();go("lez")}}
-    if(e.target.id==="ghsave"){const v=$("#ghtok").value.trim();if(!v)return;try{localStorage.setItem("cyb-gh",v)}catch(e){}$("#ghs").textContent="Controllo il collegamento…";gh.sync().then(()=>render())}
-    if(e.target.id==="ghnow")gh.sync();
-    if(e.target.id==="ghoff"){try{localStorage.removeItem("cyb-gh")}catch(e){}gh.set("off");render()}
-  }
 });
 document.addEventListener("keydown",e=>{
   if(e.target.closest("input,textarea")||!$("#ov").classList.contains("hide"))return;
@@ -495,11 +437,11 @@ document.addEventListener("keydown",e=>{
   if(view==="quiz"){if(ctx.ans===null&&"1234".includes(e.key)&&e.key){const b=document.querySelectorAll(".opt")[+e.key-1];b&&b.click()}else if(ctx.ans!==null&&(e.key==="Enter"||e.key==="ArrowRight"))$("#qn")?.click()}
   if(view==="review"){if(e.key===" "||e.key==="Enter"){e.preventDefault();(ctx.flip?$("#si"):$("#gira"))?.click()}}
 });
-const onDev=()=>{if(book&&S.device==="auto"&&!["quiz","review","prac"].includes(view))render()};
+const onDev=()=>{if(book&&!["quiz","review","prac"].includes(view))render()};
 mqNarrow.addEventListener?.("change",onDev);
 
 loadLocal();
-fetch(BOOKS[0].file).then(r=>r.json()).then(b=>{book=b;render();connect();if(gh.token())gh.sync().then(()=>{if(!["study","quiz","review","prac"].includes(view))render()})}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
+fetch(BOOKS[0].file).then(r=>r.json()).then(b=>{book=b;render();connect()}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
 }
 </script>
 </body>

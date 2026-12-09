@@ -12,3 +12,7 @@ Contenuti attuali: **Libro 1 – Reti** (10 capitoli).
 I progressi sono salvati nel browser del dispositivo (localStorage).
 
 Regola d'oro: esercizi solo sul tuo computer, sulla tua macchina virtuale, su piattaforme di allenamento o su sistemi autorizzati per iscritto.
+
+
+## Versione unica
+La versione ufficiale è l'artifact su Claude (una sola pagina che si adatta a telefono e computer; i progressi si salvano nel tuo account). Questo repository è la copia di sicurezza del codice e dei contenuti.
