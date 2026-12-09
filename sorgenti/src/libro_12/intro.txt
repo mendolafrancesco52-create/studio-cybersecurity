@@ -1,0 +1,5 @@
+Questo libro insegna come si indaga e si risponde a un incidente: triage, contenimento, acquisizione delle prove, analisi del file system e della memoria, artefatti, timeline e rapporto. Il taglio è difensivo.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-11 e Ubuntu su WSL2 o in VM.
+
+Gli esercizi usano immagini di disco e dati di prova creati da te. Non acquisire né analizzare sistemi che non sono tuoi senza autorizzazione scritta.

@@ -1,0 +1,5 @@
+Questo libro insegna come funzionano le applicazioni web e, soprattutto, come si difendono. Segue le categorie della OWASP Top 10:2025, spiegandone cause e prevenzione, con esercizi su un'applicazione Flask che scrivi tu.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-4, Python 3 e Ubuntu su WSL2.
+
+Gli esercizi usano solo applicazioni create da te o laboratori volutamente vulnerabili, avviati in locale. Non testare mai siti o sistemi altrui senza autorizzazione scritta: è illegale.

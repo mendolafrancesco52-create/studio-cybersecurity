@@ -1,0 +1,5 @@
+Questo libro ti insegna il machine learning applicato al rilevamento: trasformare i log in feature, addestrare e valutare modelli con scikit-learn, scegliere una soglia, cercare anomalie senza etichette e verificare i risultati nel tempo. Parte dal Libro 14 (Python, pandas e statistica).
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Il codice e i risultati mostrati sono stati eseguiti davvero su dati inventati; con versioni diverse delle librerie i numeri possono variare leggermente.
+
+Lavori solo su dati inventati. Gli esempi sono semplificati: non sono una prova che un modello funzioni su dati reali.

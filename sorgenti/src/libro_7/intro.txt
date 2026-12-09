@@ -1,0 +1,5 @@
+Questo libro insegna il lavoro di chi difende: leggere i log, usare un SIEM, scrivere regole di rilevamento, gestire gli incidenti e rafforzare le difese, come in un SOC.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-6, Python 3 e Ubuntu su WSL2.
+
+Gli esercizi usano file di log inventati e i tuoi sistemi. Analizza solo log e sistemi tuoi o per cui hai autorizzazione.

@@ -1,0 +1,7 @@
+Questo libro è la quarta parte del percorso di cybersecurity. Nel Libro 1 hai imparato come viaggiano i dati, nel Libro 2 a usare Linux, nel Libro 3 i fondamenti della sicurezza. Qui li unisci: impari a catturare e leggere il traffico di rete per capire cosa succede davvero e per riconoscere attività sospette.
+
+La struttura è la stessa dei libri precedenti: ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Con circa un'ora di studio al giorno, puoi dedicare a ogni capitolo una o due sessioni. Gli esercizi usano Wireshark su Windows e `tcpdump`, `tshark` e altri strumenti su Ubuntu con WSL2, come nel Libro 2.
+
+Un avviso importante: catturare il traffico è una forma di intercettazione. Cattura solo sulla tua rete e sui tuoi dispositivi, o con autorizzazione scritta. Non usare gli strumenti su reti di lavoro, scuola o pubbliche, e non analizzare traffico di altre persone. Il capitolo 1 spiega le regole nel dettaglio.
+
+In fondo al libro trovi un riepilogo di filtri e comandi, da tenere a portata di mano durante gli esercizi.

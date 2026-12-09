@@ -1,0 +1,5 @@
+Questo libro ti insegna a proteggere sistemi di machine learning e applicazioni basate su modelli linguistici: iniezione di prompt, difese a strati, fuga di informazioni, output non fidato, avvelenamento dei dati, evasione, catena di fornitura e consumo di risorse. Parte dai Libri 14 e 15.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Il codice e i risultati mostrati sono stati eseguiti davvero; con versioni diverse delle librerie i numeri possono variare leggermente.
+
+Il "modello linguistico" del laboratorio e' simulato e volutamente ingenuo: i risultati mostrano i principi, non il comportamento di un modello reale. Lavori solo sul tuo laboratorio: mai su servizi o sistemi di altri senza autorizzazione.

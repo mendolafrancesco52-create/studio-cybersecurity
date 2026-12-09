@@ -1,0 +1,5 @@
+Questo libro ti prepara al lavoro quotidiano di un analista SOC su Windows: processi e servizi, utenti e privilegi, eventi di sicurezza, Sysmon, Active Directory, Kerberos, tecniche da riconoscere e hardening. Il taglio è difensivo.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-9, un computer Windows con PowerShell e, per il capitolo 10, VirtualBox.
+
+Osserva e non modificare sistemi di lavoro. Fai gli esperimenti sul tuo computer o in VM di laboratorio isolate.

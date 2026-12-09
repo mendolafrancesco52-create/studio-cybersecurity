@@ -1,0 +1,5 @@
+Questo libro presenta il penetration testing come professione: autorizzazioni, ambito, metodo, valutazione delle vulnerabilità, rapporti, etica e carriera. Non è un manuale di attacco: la pratica tecnica la fai nei laboratori legali del capitolo 6.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-5.
+
+Regola assoluta: testa solo sistemi tuoi, laboratori creati per questo o sistemi per cui hai autorizzazione scritta. Altrimenti è un reato.

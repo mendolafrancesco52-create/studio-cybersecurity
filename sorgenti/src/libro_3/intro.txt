@@ -1,0 +1,7 @@
+Questo libro è la terza parte del percorso di cybersecurity. Nel Libro 1 hai imparato come comunicano i sistemi, nel Libro 2 a usare Linux dalla riga di comando. Qui metti insieme le due competenze per capire come si protegge un sistema e come si riconosce un pericolo.
+
+La struttura è la stessa dei libri precedenti: ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Con circa un'ora di studio al giorno, puoi dedicare a ogni capitolo una o due sessioni.
+
+Gli esercizi si svolgono su Ubuntu con WSL2, come nel Libro 2, e in alcuni casi sul tuo Windows o sul telefono. In fondo al libro trovi un glossario dei termini principali.
+
+Un avviso importante sull'etica: le tecniche descritte vanno usate solo su sistemi tuoi o per i quali hai un'autorizzazione scritta. Accedere o tentare di accedere a sistemi altrui senza permesso può essere reato, anche per curiosità. Il capitolo 10 spiega i riferimenti legali ed etici.

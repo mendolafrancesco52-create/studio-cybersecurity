@@ -1,0 +1,5 @@
+Questo libro ti insegna a lavorare con i dati di sicurezza: leggere i log con Python, filtrarli e contarli con pandas, usare il tempo e la statistica per distinguere il normale dallo strano, disegnare grafici e misurare un piccolo rilevatore. È il ponte tra i Libri 1-13 e il machine learning del Libro 15.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono Ubuntu su WSL2 (o una VM) e circa un'ora al giorno. Il codice e i risultati mostrati sono stati eseguiti davvero; con versioni diverse di Python o pandas possono comparire differenze estetiche.
+
+Lavori solo su dati inventati da te. Non copiare né usare log reali di aziende o persone senza autorizzazione.

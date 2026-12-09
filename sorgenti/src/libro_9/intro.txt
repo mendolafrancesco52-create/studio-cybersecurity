@@ -1,0 +1,5 @@
+Questo libro spiega come funziona la crittografia che protegge ogni giorno web, messaggi e password: hash, cifratura simmetrica e asimmetrica, firme, certificati e TLS, con esperimenti pratici e senza matematica pesante.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-8, OpenSSL e Python 3 su Ubuntu (WSL2).
+
+Regola d'oro: non inventare la tua crittografia. Gli esercizi servono a capire; per usi reali servono strumenti collaudati.

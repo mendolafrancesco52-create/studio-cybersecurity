@@ -108,6 +108,7 @@ h3{font-size:17px;margin:0 0 4px}
 .goal{display:flex;gap:12px;align-items:flex-start}
 .goal svg{flex:none;margin-top:3px}
 .copy{position:absolute;top:8px;right:8px;background:#2c2c29;color:#fff;border:1px solid #4a4a45;border-radius:8px;padding:4px 12px;font:600 13px "Hanken Grotesk",sans-serif;min-height:34px}
+.note{margin:18px 0 6px;border-left:4px solid var(--y);background:var(--pl);border-radius:8px;padding:10px 16px}.note p{margin:6px 0}
 .stuck{margin-top:20px;border:2px solid var(--pl2);border-radius:12px;padding:2px 16px}
 .stuck summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;list-style-position:inside}
 .fatto{display:flex;align-items:center;gap:14px;margin-top:20px;padding:16px;border:2px dashed var(--ink);border-radius:12px;width:100%;background:none;text-align:left;min-height:64px;transition:background .2s}
@@ -205,7 +206,7 @@ header.top{border-bottom:1px solid var(--pl2)}
 
 <script>
 {
-const BOOKS=[{id:"libro1",n:1,title:"Reti",file:"content/libro1.json"},{id:"libro2",n:2,title:"Linux",file:"content/libro2.json"}];
+let BOOKS=[],TOTAL=18;
 const books={};
 const INTERVALS=[1,2,4,8,16,32],QN=8,PASSPCT=70;
 const $=s=>document.querySelector(s);
@@ -272,11 +273,15 @@ async function connect(){
 function markDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}}
 function streak(){let n=0,d=today();if(!S.days.includes(d))d=addDays(d,-1);while(S.days.includes(d)){n++;d=addDays(d,-1)}return n}
 function due(){const t=today(),out=[];for(const ch of book.chapters){if(!S.chDone[ch.id])continue;for(const f of ch.flash){const st=S.flash[f.id]||{box:0,due:t};if(st.due<=t)out.push(Object.assign({ch:ch.n},f))}}return out}
-function bookOpen(id){const k=BOOKS.findIndex(b=>b.id===id);if(k<=0)return true;const p=books[BOOKS[k-1].id];return !!p&&p.chapters.every(c=>S.chDone[c.id])}
+function bookOpen(id){const b=BOOKS.find(x=>x.id===id);if(!b)return false;if(b.n<=1)return true;const p=BOOKS.find(x=>x.n===b.n-1);return !!p&&p.chapters.every(c=>S.chDone[c])}
 function unlocked(ci){return ci===0||!!S.chDone[book.chapters[ci-1].id]}
-function fillBooks(){const s=$("#bsel");if(!s)return;
-  s.innerHTML=BOOKS.filter(b=>books[b.id]).map(b=>{const ok=bookOpen(b.id);return `<option value="${b.id}"${ok?"":" disabled"}${b.id===book.id?" selected":""}>${b.n} · ${b.title}${ok?"":" — bloccato: supera tutti i quiz del Libro "+(b.n-1)}</option>`}).join("")}
-function setBook(id){if(!books[id]||!bookOpen(id)||id===book.id)return;S.posb=S.posb||{};S.posb[book.id]=Object.assign({},S.pos);
+function fillBooks(){const s=$("#bsel");if(!s)return;let o="";
+  for(let n=1;n<=TOTAL;n++){const b=BOOKS.find(x=>x.n===n);
+    if(!b){o+=`<option disabled>${n} · in arrivo</option>`;continue}
+    const ok=bookOpen(b.id);o+=`<option value="${b.id}"${ok?"":" disabled"}${book&&b.id===book.id?" selected":""}>${b.n} · ${b.title}${ok?"":" — bloccato: supera tutti i quiz del Libro "+(b.n-1)}</option>`}
+  s.innerHTML=o}
+async function loadBook(id){if(books[id])return books[id];const b=BOOKS.find(x=>x.id===id);const r=await fetch(b.file);if(!r.ok)throw 0;books[id]=await r.json();return books[id]}
+async function setBook(id){if(!bookOpen(id)||id===book.id)return;try{await loadBook(id)}catch(e){return}S.posb=S.posb||{};S.posb[book.id]=Object.assign({},S.pos);
   book=books[id];S.book=id;S.pos=Object.assign({ch:0,card:0},S.posb[id]||{});if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
   view="lez";ctx={};save();render();scrollTo(0,0)}
 function curCh(){return book.chapters[S.pos.ch]}
@@ -318,7 +323,9 @@ function lez(){
     const al=allowed(c),d=al.filter(k=>S.seen[c.id+"-"+k]).length,full=d===al.length;if(cur<0&&!S.chDone[c.id])cur=i;
     return{t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?"✓":d?`${d}/${al.length}`:"",attr:`data-lez="${i}"`}});
   if(cur>=0){items[cur].cur=true;items[cur].r=(items[cur].r?items[cur].r+" · ":"")+"continua →"}
-  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro ${book.n} · ${esc(book.title)}. Per aprire il capitolo successivo devi superare il quiz.</p>${rowsHtml(items)}</div>`;
+  const paras=(book.intro||"").split(/\n\n+/).filter(Boolean),eth=paras.filter(p=>/autorizz|etic|reato|legal|isolat|laborator|macchina virtuale|\bVM\b/i.test(p)),rest=paras.filter(p=>!eth.includes(p));
+  const intro=paras.length?`${eth.length?`<div class="note"><b>Prima di iniziare</b>${eth.map(p=>`<p>${inl(p)}</p>`).join("")}</div>`:""}<details class="stuck"><summary>Come usare questo libro</summary>${(rest.length?rest:paras).map(p=>`<p>${inl(p)}</p>`).join("")}</details>`:"";
+  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro ${book.n} · ${esc(book.title)}. Per aprire il capitolo successivo devi superare il quiz.</p>${intro}${rowsHtml(items)}</div>`;
 }
 function qlist(){
   const dn=due().length;let items=[];
@@ -384,7 +391,7 @@ function prac(){
   const ex=exercises(),e=ex[ctx.k||0],ch=e.ch,c=ch.cards[e.i],key=ch.id+"-"+e.i,k=ctx.k||0;
   markDay();
   $("#app").innerHTML=topBar(ch,k,ex.length,`${ch.n}. ${esc(ch.title)}`,`${k+1} di ${ex.length}`,"pra")+`<div class="wrap card in"><p class="kind">Esercizio · al computer</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}
-  <details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(x=>`<li>${inl(x)}</li>`).join("")}</ul></details>
+  ${ch.stuck&&ch.stuck.length?`<details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(x=>`<li>${inl(x)}</li>`).join("")}</ul></details>`:""}
   <button class="fatto ${S.fatto[key]?"on":""}" id="fatto" aria-pressed="${!!S.fatto[key]}"><i>${S.fatto[key]?"✓":""}</i><span><b>Fatto!</b></span></button></div>`;
   const nk=ex.findIndex((x,j)=>j>k&&!x.locked),pk=ex.map((x,j)=>j).filter(j=>j<k&&!ex[j].locked).pop(),hasNext=nk>=0;
   foot(`${pk!==undefined?`<button class="btn sec" id="prev" aria-label="Esercizio precedente">←</button>`:""}<button class="btn ${S.fatto[key]?"y":""}" id="nextc">${hasNext?"Prossimo esercizio →":"Elenco esercizi"}</button>`);
@@ -414,7 +421,7 @@ function quiz(){
 function answer(k){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==null)return;ctx.ans=k;if(k===q.a)ctx.right++;else ctx.wrong.push({i:it.i,given:k});quiz()}
 function nextQ(){ctx.k++;ctx.ans=null;quiz();scrollTo(0,0)}
 function quizEnd(ch){
-  const nextBook=BOOKS[BOOKS.findIndex(b=>b.id===book.id)+1];const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
+  const nextBook=BOOKS.find(b=>b.n===book.n+1);const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
   if(!ctx.ended){ctx.ended=true;S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,pct);(S.att[ch.id]=S.att[ch.id]||[]).push({t:Date.now(),p:pct,r:ctx.right,n:N,l:ctx.lv==null?1:ctx.lv});S.att[ch.id]=S.att[ch.id].slice(-30);
     logEv("Quiz cap. "+ch.n+" ("+LV[ctx.lv==null?1:ctx.lv]+"): "+ctx.right+"/"+N+" ("+pct+"%)"+(ok?" superato":" non superato"));
     if(ok){S.chDone[ch.id]=S.chDone[ch.id]||today();const t=today();ch.flash.forEach(f=>{if(!S.flash[f.id])S.flash[f.id]={box:0,due:addDays(t,1)}})}
@@ -471,9 +478,9 @@ const onDev=()=>{if(book&&!["quiz","review","prac"].includes(view))render()};
 mqNarrow.addEventListener?.("change",onDev);
 
 loadLocal();
-Promise.all(BOOKS.map(b=>fetch(b.file).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{books[b.id]=j}))).then(()=>{
-  book=books[BOOKS.some(b=>b.id===S.book)&&bookOpen(S.book)?S.book:"libro1"];S.book=book.id;if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
-  $("#bsel").onchange=e=>setBook(e.target.value);render();connect()}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
+fetch("content/books.json").then(r=>r.json()).then(m=>{BOOKS=m;TOTAL=Math.max(18,...m.map(b=>b.n));
+  const want=BOOKS.some(b=>b.id===S.book)&&bookOpen(S.book)?S.book:"libro1";return loadBook(want).then(()=>{book=books[want];S.book=want;if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
+  $("#bsel").onchange=e=>setBook(e.target.value);render();connect()})}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
 }
 </script>
 </body>

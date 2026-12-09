@@ -1,0 +1,35 @@
+## Appendice: Glossario
+
+- **Asset**: ciò che ha valore e va protetto.
+- **Autenticazione**: verificare chi sei.
+- **Autorizzazione**: stabilire cosa puoi fare.
+- **Backup**: copia dei dati usata per il ripristino.
+- **Botnet**: rete di dispositivi infetti controllati da remoto.
+- **Brute force**: provare molte combinazioni finché una funziona.
+- **CIA**: riservatezza, integrità, disponibilità.
+- **Cifratura**: trasformazione dei dati reversibile solo con la chiave.
+- **Credential stuffing**: riuso di password rubate su altri servizi.
+- **CVE**: identificativo pubblico di una vulnerabilità.
+- **CVSS**: punteggio di gravità da 0 a 10.
+- **Difesa in profondità**: più livelli di protezione sovrapposti.
+- **Exploit**: metodo o codice che sfrutta una vulnerabilità.
+- **Firewall**: sistema che filtra il traffico in base a regole.
+- **Hardening**: irrobustimento di un sistema riducendo la superficie d'attacco.
+- **Hash**: impronta di lunghezza fissa e a senso unico di un dato.
+- **IDS e IPS**: sistemi che rilevano e, nel secondo caso, bloccano le intrusioni.
+- **MFA**: autenticazione con almeno due fattori diversi.
+- **Malware**: software creato per danneggiare o ottenere accessi non autorizzati.
+- **Minimo privilegio**: dare solo i permessi necessari.
+- **Patch**: aggiornamento che corregge una vulnerabilità.
+- **Phishing**: messaggio ingannevole per rubare dati o credenziali.
+- **PKI**: infrastruttura di certificati e autorità di certificazione.
+- **Ransomware**: malware che cifra i file e chiede un riscatto.
+- **Rischio**: probabilità di un danno combinata con il suo impatto.
+- **Salt**: valore casuale aggiunto alla password prima dell'hash.
+- **Social engineering**: inganno delle persone per ottenere accessi o dati.
+- **Superficie d'attacco**: l'insieme dei punti da cui un sistema può essere attaccato.
+- **TLS**: protocollo che protegge le connessioni, alla base di HTTPS.
+
+- **VPN**: canale cifrato tra un dispositivo e un'altra rete.
+- **Vulnerabilità**: debolezza che può essere sfruttata.
+- **Zero-day**: vulnerabilità senza correzione disponibile al momento della scoperta.

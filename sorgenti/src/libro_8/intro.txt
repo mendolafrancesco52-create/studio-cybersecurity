@@ -1,0 +1,5 @@
+Questo libro insegna ad analizzare il malware in modo sicuro e difensivo: laboratorio isolato, analisi statica e dinamica, indicatori, regole YARA e rapporti. Non insegna a creare malware.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-7 e una VM Ubuntu dedicata.
+
+Gli esercizi usano solo file innocui creati da te. Non eseguire mai campioni sospetti fuori dal laboratorio isolato.

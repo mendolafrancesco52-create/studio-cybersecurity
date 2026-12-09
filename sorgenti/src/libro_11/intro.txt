@@ -1,0 +1,5 @@
+Questo libro ti fa costruire un piccolo SIEM di laboratorio con Wazuh: installazione, agenti, ricerca dei dati, regole personalizzate, Sigma, taratura dei falsi positivi, triage degli avvisi e un progetto finale di rilevamento.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una verifica di cinque domande. Servono i Libri 1-10, VirtualBox e un portatile con almeno 16 GB di RAM.
+
+Gli esperimenti si fanno solo in VM isolate di laboratorio. I comandi di installazione cambiano con le versioni: copiali sempre dalla documentazione ufficiale.
