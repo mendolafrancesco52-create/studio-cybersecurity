@@ -258,7 +258,7 @@ pre{border-radius:14px;border:0}
 @media(hover:hover){.tile:not(.lk):hover{border-color:var(--ink)}}
 @media(hover:none){.tile:hover{border-color:var(--pl2)}.tile.cur:hover{border-color:var(--ink)}.tile.lk:hover{border-color:var(--mut)}}
 :root{--mut:light-dark(#4f4f4b,#b4b4ae)}
-.wk{display:inline-block;margin-top:6px;padding:6px 0;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:36px}.wk:hover{text-decoration-thickness:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wk{display:inline;margin:0;padding:0;font-size:inherit;font-weight:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:36px}.wk:hover{text-decoration-thickness:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -424,7 +424,7 @@ function gl(){
 }
 function glc(){
   const c=book.chapters[ctx.ch||0],n=book.chapters.length,i=ctx.ch||0;
-  return `<div class="wrap in"><p class="mut"><button class="lnk" data-go="gl">← Glossario</button></p><h1>${c.n}. ${esc(c.title)}</h1><dl class="gl">${c.gloss.map((g,k)=>`<dt id="gt-${k}" class="${ctx.term===k?"hl":""}">${esc(g.t)}</dt><dd class="${ctx.term===k?"hl":""}">${inl(g.d)}<br>${wiki(g.t)}</dd>`).join("")}</dl>
+  return `<div class="wrap in"><p class="mut"><button class="lnk" data-go="gl">← Glossario</button></p><h1>${c.n}. ${esc(c.title)}</h1><dl class="gl">${c.gloss.map((g,k)=>`<dt id="gt-${k}" class="${ctx.term===k?"hl":""}">${wikiTerm(g.t)}</dt><dd class="${ctx.term===k?"hl":""}">${inl(g.d)}</dd>`).join("")}</dl>
   <div class="row" style="margin:28px 0 40px">${i>0?`<button class="btn sec" data-gl="${i-1}">←</button>`:""}${i<n-1?`<button class="btn sec" data-gl="${i+1}" style="flex:1">Capitolo ${i+2} →</button>`:""}</div></div>`;
 }
 function pra(){
@@ -447,11 +447,13 @@ function linkTerms(html,ch){
     if(skip>0||!seg)return seg;
     return seg.replace(re,m=>{const i=map.get(m);if(i===undefined||used.has(i))return m;used.add(i);return `<button class="gt" data-term="${ch.id}:${i}">${m}</button>`})
   }).join("")}
+function wikiUrl(t){const q=String(t).replace(/\s*\([^)]*\)/g,"").split(/\s*\/\s*/)[0].trim();return "https://it.wikipedia.org/wiki/Special:Search?search="+encodeURIComponent(q)+"&go=Vai"}
+function wikiTerm(t){return `<a class="wk" href="${wikiUrl(t)}" target="_blank" rel="noopener noreferrer" title="Apri su Wikipedia">${esc(t)}<span aria-hidden="true"> ↗</span><span class="sr"> — Wikipedia, si apre in una nuova scheda</span></a>`}
 function wiki(t){const q=String(t).replace(/\s*\([^)]*\)/g,"").split(/\s*\/\s*/)[0].trim();/* "go" apre la voce se il titolo coincide, altrimenti mostra i risultati di ricerca: il link non è mai rotto */
   return `<a class="wk" href="https://it.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(q)}&go=Vai" target="_blank" rel="noopener noreferrer">Wikipedia<span aria-hidden="true"> ↗</span><span class="sr"> (si apre in una nuova scheda)</span></a>`}
 function showTerm(ref){const [id,i]=ref.split(":");const ci=book.chapters.findIndex(c=>c.id===id),g=book.chapters[ci].gloss[+i];
   let p=$("#gp");if(!p){p=document.createElement("div");p.id="gp";document.body.appendChild(p)}
-  p.innerHTML=`<div class="wrap"><div class="gpin in"><button class="gx" aria-label="Chiudi">✕</button><b>${esc(g.t)}</b><p>${inl(g.d)}</p><p>${wiki(g.t)}</p><button class="lnk" data-gopen="${ci}:${i}">Apri nel glossario →</button></div></div>`;p.classList.remove("hide")}
+  p.innerHTML=`<div class="wrap"><div class="gpin in"><button class="gx" aria-label="Chiudi">✕</button><b>${wikiTerm(g.t)}</b><p>${inl(g.d)}</p><button class="lnk" data-gopen="${ci}:${i}">Apri nel glossario →</button></div></div>`;p.classList.remove("hide")}
 function hideTerm(){const p=$("#gp");if(p)p.classList.add("hide")}
 function topBar(ch,idx,total,left,right,back){
   return `<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="${back||"lez"}" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line" aria-hidden="true"><span style="width:${Math.round((idx+1)/total*100)}%"></span></div></div><p class="mut sub"><span>${left}</span><span>${right||""}</span></p></div></div>`;
