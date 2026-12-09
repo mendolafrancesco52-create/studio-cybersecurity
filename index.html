@@ -31,6 +31,8 @@ pre code{background:none;color:#f2f2ef;padding:0;border-radius:0;font-size:16px;
 /* testata e navigazione */
 header.top{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--pl2)}
 .logo{font-weight:700;font-size:16px;flex:none}
+.bsel{flex:none;max-width:46vw;font:inherit;font-size:14px;color:var(--ink);background:var(--pl);border:0;border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer}
+.bsel:focus-visible{outline:2px solid var(--ink)}
 .tabs{display:flex;gap:2px;flex:1;min-width:0}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 12px;min-height:46px;font-size:16px;display:flex;align-items:center}
 .tabs button:hover{background:var(--pl)}
@@ -38,7 +40,8 @@ header.top{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom
 .tabs .badge{background:var(--y);color:#111;border-radius:999px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px;margin-left:7px}
 @media(max-width:760px){
   header.top{padding:8px 0}
-  .logo{flex:1}
+  .logo{flex:0 1 auto}
+  .bsel{margin-left:auto}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--pl2);padding:0 0 env(safe-area-inset-bottom)}
   .tabs button{flex:1;justify-content:center;min-height:60px;border-bottom:0;border-top:2px solid transparent;font-size:16px}
   .tabs button[aria-current=true]{border-top-color:var(--ink)}
@@ -187,6 +190,7 @@ header.top{border-bottom:1px solid var(--pl2)}
 <div class="wrap">
   <header class="top">
     <div class="logo">Studio</div>
+    <select id="bsel" class="bsel" aria-label="Scegli il libro"></select>
     <nav class="tabs" id="nav">
       <button data-v="lez">Lezioni</button>
       <button data-v="qlist">Quiz<span class="badge hide" id="rb"></span></button>
@@ -201,8 +205,8 @@ header.top{border-bottom:1px solid var(--pl2)}
 
 <script>
 {
-const BOOKS=[{id:"libro1",n:1,title:"Reti",file:"content/libro1.json"},
- {id:"libro2",n:2,title:"Linux",soon:true},{id:"libro3",n:3,title:"Fondamenti di sicurezza",soon:true},{id:"libro4",n:4,title:"Analisi del traffico",soon:true}];
+const BOOKS=[{id:"libro1",n:1,title:"Reti",file:"content/libro1.json"},{id:"libro2",n:2,title:"Linux",file:"content/libro2.json"}];
+const books={};
 const INTERVALS=[1,2,4,8,16,32],QN=8,PASSPCT=70;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -215,7 +219,7 @@ const BOOK_ICON=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 const TARGET=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>`;
 
 let book=null,S=fresh(),view="lez",ctx={};
-function fresh(){return{v:3,lastQ:{},pos:{ch:0,card:0},seen:{},fatto:{},chDone:{},quiz:{},att:{},rst:{},lvl:1,flash:{},days:[],log:[],at:0,wiped:0,fs:18,timerOff:false,device:"auto"}}
+function fresh(){return{v:3,lastQ:{},pos:{ch:0,card:0},seen:{},fatto:{},chDone:{},quiz:{},att:{},rst:{},lvl:1,book:"libro1",posb:{},flash:{},days:[],log:[],at:0,wiped:0,fs:18,timerOff:false,device:"auto"}}
 function logEv(e){S.log.push({t:Date.now(),e})}
 const LOCAL_KEYS=["fs","timerOff","device"];const LV=["Facile","Medio","Difficile"];
 
@@ -268,7 +272,13 @@ async function connect(){
 function markDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}}
 function streak(){let n=0,d=today();if(!S.days.includes(d))d=addDays(d,-1);while(S.days.includes(d)){n++;d=addDays(d,-1)}return n}
 function due(){const t=today(),out=[];for(const ch of book.chapters){if(!S.chDone[ch.id])continue;for(const f of ch.flash){const st=S.flash[f.id]||{box:0,due:t};if(st.due<=t)out.push(Object.assign({ch:ch.n},f))}}return out}
+function bookOpen(id){return true}
 function unlocked(ci){return ci===0||!!S.chDone[book.chapters[ci-1].id]}
+function fillBooks(){const s=$("#bsel");if(!s)return;
+  s.innerHTML=BOOKS.filter(b=>books[b.id]).map(b=>{const ok=bookOpen(b.id);return `<option value="${b.id}"${b.id===book.id?" selected":""}>${b.n} · ${b.title}</option>`}).join("")}
+function setBook(id){if(!books[id]||!bookOpen(id)||id===book.id)return;S.posb=S.posb||{};S.posb[book.id]=Object.assign({},S.pos);
+  book=books[id];S.book=id;S.pos=Object.assign({ch:0,card:0},S.posb[id]||{});if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
+  view="lez";ctx={};save();render();scrollTo(0,0)}
 function curCh(){return book.chapters[S.pos.ch]}
 function chProgress(ch){const al=allowed(ch);const d=al.filter(i=>S.seen[ch.id+"-"+i]).length;return{d,n:al.length}}
 function readMin(c){const w=JSON.stringify(c.b).split(/\s+/).length;return Math.max(1,Math.round(w/170))+(isPr(c)?4:0)}
@@ -276,7 +286,7 @@ function chMin(ch){return allowed(ch).reduce((s,i)=>s+readMin(ch.cards[i]),0)+4}
 function startCard(ci){const ch=book.chapters[ci],al=allowed(ch);const nx=al.find(i=>!S.seen[ch.id+"-"+i]);return nx===undefined?al[0]:nx}
 function normPos(){const ch=curCh(),al=allowed(ch);if(al.includes(S.pos.card))return;const nx=al.find(i=>i>S.pos.card);S.pos.card=nx===undefined?al[al.length-1]:nx}
 const TAB={lez:"lez",study:"lez",qlist:"qlist",quiz:"qlist",review:"qlist",pra:"pra",prac:"pra",gl:"gl",glc:"gl"};
-function setNav(){const t=TAB[view];document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===t));$("#tpra").classList.toggle("hide",phone());const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
+function setNav(){fillBooks();const t=TAB[view];document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===t));$("#tpra").classList.toggle("hide",phone());const n=book?due().length:0,rb=$("#rb");rb.textContent=n;rb.classList.toggle("hide",!n)}
 function foot(html){const f=$("#foot");if(!html){f.classList.add("hide");return}f.classList.remove("hide");$("#footin").innerHTML=html}
 function go(v,c){view=v;ctx=c||{};render();scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -308,7 +318,7 @@ function lez(){
     const al=allowed(c),d=al.filter(k=>S.seen[c.id+"-"+k]).length,full=d===al.length;if(cur<0&&!S.chDone[c.id])cur=i;
     return{t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?"✓":d?`${d}/${al.length}`:"",attr:`data-lez="${i}"`}});
   if(cur>=0){items[cur].cur=true;items[cur].r=(items[cur].r?items[cur].r+" · ":"")+"continua →"}
-  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro 1 · Reti. Per aprire il capitolo successivo devi superare il quiz.</p>${rowsHtml(items)}</div>`;
+  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro ${book.n} · ${esc(book.title)}. Per aprire il capitolo successivo devi superare il quiz.</p>${rowsHtml(items)}</div>`;
 }
 function qlist(){
   const dn=due().length;let items=[];
@@ -404,16 +414,16 @@ function quiz(){
 function answer(k){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==null)return;ctx.ans=k;if(k===q.a)ctx.right++;else ctx.wrong.push({i:it.i,given:k});quiz()}
 function nextQ(){ctx.k++;ctx.ans=null;quiz();scrollTo(0,0)}
 function quizEnd(ch){
-  const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
+  const nextBook=BOOKS[BOOKS.findIndex(b=>b.id===book.id)+1];const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
   if(!ctx.ended){ctx.ended=true;S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,pct);(S.att[ch.id]=S.att[ch.id]||[]).push({t:Date.now(),p:pct,r:ctx.right,n:N,l:ctx.lv==null?1:ctx.lv});S.att[ch.id]=S.att[ch.id].slice(-30);
     logEv("Quiz cap. "+ch.n+" ("+LV[ctx.lv==null?1:ctx.lv]+"): "+ctx.right+"/"+N+" ("+pct+"%)"+(ok?" superato":" non superato"));
     if(ok){S.chDone[ch.id]=S.chDone[ch.id]||today();const t=today();ch.flash.forEach(f=>{if(!S.flash[f.id])S.flash[f.id]={box:0,due:addDays(t,1)}})}
     save()}
   const wr=ctx.wrong.map(w=>{const q=ch.quiz[w.i];return `<div class="wr"><b>${inl(q.q)}</b><p class="mut">La tua risposta: ${inl(q.o[w.given])}</p><p>Risposta giusta: <b>${inl(q.o[q.a])}</b>. ${inl(q.x)}</p></div>`}).join("");
   $("#app").innerHTML=`<div class="wrap card in"><div style="text-align:center;padding:6vh 0 8px"><p class="mut">Quiz · ${ch.n}. ${esc(ch.title)}</p><p class="big">${ctx.right}/${N}</p><h2>${pct}%</h2>
-  <p>${ok?(hasNext?`Superato! Hai sbloccato il capitolo ${ni+1}.`:"Superato! Hai completato il libro."):`Non ancora: servono almeno ${PASSPCT}%. Rileggi gli errori qui sotto e riprova con domande nuove.`}</p></div>
+  <p>${ok?(hasNext?`Superato! Hai sbloccato il capitolo ${ni+1}.`:`Superato! Hai completato il libro.${nextBook?" Puoi passare al Libro "+nextBook.n+" · "+nextBook.title+".":""}`):`Non ancora: servono almeno ${PASSPCT}%. Rileggi gli errori qui sotto e riprova con domande nuove.`}</p></div>
   ${wr?`<h3 style="margin-top:28px">${ctx.wrong.length===1?"La risposta da rivedere":"Le risposte da rivedere"}</h3>${wr}`:""}</div>`;
-  foot(ok?`<button class="btn sec" data-go="qlist">Quiz</button>${hasNext?`<button class="btn y" data-lez="${ni}">Vai al prossimo argomento →</button>`:""}`:`<button class="btn sec" data-lez="${book.chapters.indexOf(ch)}">Rivedi la lezione</button><button class="btn y" id="retry">Riprova →</button>`);
+  foot(ok?`<button class="btn sec" data-go="qlist">Quiz</button>${hasNext?`<button class="btn y" data-lez="${ni}">Vai al prossimo argomento →</button>`:(nextBook&&bookOpen(nextBook.id)?`<button class="btn y" data-book="${nextBook.id}">Vai al Libro ${nextBook.n} →</button>`:"")}`:`<button class="btn sec" data-lez="${book.chapters.indexOf(ch)}">Rivedi la lezione</button><button class="btn y" id="retry">Riprova →</button>`);
   $("#retry")&&($("#retry").onclick=()=>go("quiz"));
 }
 function review(){
@@ -443,6 +453,7 @@ document.addEventListener("click",e=>{
   const go2=e.target.closest("[data-gopen]");if(go2){const [ci,i]=go2.dataset.gopen.split(":").map(Number);hideTerm();go("glc",{ch:ci,term:i});return}
   if(e.target.closest(".gx")){hideTerm();return}
   if(!e.target.closest("#gp"))hideTerm();
+  const bk=e.target.closest("[data-book]");if(bk){setBook(bk.dataset.book);return}
   const lb=e.target.closest("[data-lvl]");if(lb){S.lvl=+lb.dataset.lvl;save();render();return}
   const qr=e.target.closest("[data-qreset]");if(qr){const i=+qr.dataset.qreset,c=book.chapters[i];const close=overlay(`<h2>Azzerare il quiz del capitolo ${c.n}?</h2><p>Cancello i tentativi e il risultato di questo quiz e puoi rifarlo da capo. Il resto dei tuoi progressi resta com'è.${S.chDone[c.id]?" Il capitolo tornerà da superare.":""}</p><div class="row c"><button class="btn sec" id="qrn">Annulla</button><button class="btn y" id="qry">Azzera</button></div>`);$("#qrn").onclick=close;$("#qry").onclick=()=>{delete S.att[c.id];delete S.quiz[c.id];delete S.chDone[c.id];delete S.lastQ[c.id];S.rst[c.id]=Date.now();logEv("Quiz cap. "+c.n+" azzerato");save();close();render()};return}
   const lk=e.target.closest("[data-locked]");if(lk){const i=+lk.dataset.locked;const close=overlay(`<h2>Capitolo bloccato</h2><p>Supera il quiz del capitolo ${i} con almeno ${PASSPCT}% per aprire questo.</p><div class="row c"><button class="btn sec" id="lko">Ok</button><button class="btn y" id="lkq">Vai al quiz</button></div>`);$("#lko").onclick=close;$("#lkq").onclick=()=>{close();S.pos.ch=i-1;save();go("quiz")};return}
@@ -460,7 +471,9 @@ const onDev=()=>{if(book&&!["quiz","review","prac"].includes(view))render()};
 mqNarrow.addEventListener?.("change",onDev);
 
 loadLocal();
-fetch(BOOKS[0].file).then(r=>r.json()).then(b=>{book=b;render();connect()}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
+Promise.all(BOOKS.map(b=>fetch(b.file).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{books[b.id]=j}))).then(()=>{
+  book=books[BOOKS.some(b=>b.id===S.book)&&bookOpen(S.book)?S.book:"libro1"];S.book=book.id;if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
+  $("#bsel").onchange=e=>setBook(e.target.value);render();connect()}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
 }
 </script>
 </body>
