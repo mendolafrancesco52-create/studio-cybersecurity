@@ -235,7 +235,7 @@ const mqNarrow=matchMedia("(max-width:760px)"),mqTouch=matchMedia("(pointer:coar
 function phone(){S.device="auto";return mqNarrow.matches||(mqTouch.matches&&innerWidth<1100)}
 const isPr=c=>c.kind==="pratica";
 function allowed(ch){return ch.cards.map((c,i)=>i).filter(i=>!isPr(ch.cards[i]))}
-function exercises(){const out=[];book.chapters.forEach((ch,ci)=>{const i=ch.cards.findIndex(isPr);if(i>=0)out.push({ci,i,ch,done:!!S.fatto[ch.id+"-"+i],locked:!unlocked(ci)})});return out}
+function exercises(){const out=[];book.chapters.forEach((ch,ci)=>{const i=ch.cards.findIndex(isPr);if(i>=0)out.push({ci,i,ch,done:!!S.fatto[ch.id+"-"+i],locked:!S.chDone[ch.id]})});return out}
 
 /* ---------- salvataggio ---------- */
 let db=null,uid=null,ready=false,saving=false,again=false;
@@ -329,16 +329,17 @@ function lez(){
   let cur=-1;
   const items=book.chapters.map((c,i)=>{if(!unlocked(i))return{t:`${c.n}. ${esc(c.title)}`,r:"bloccato",attr:lock(i),lk:true};
     const al=allowed(c),d=al.filter(k=>S.seen[c.id+"-"+k]).length,full=d===al.length;if(cur<0&&!S.chDone[c.id])cur=i;
-    return{t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?"✓":d?`${d}/${al.length}`:"",attr:`data-lez="${i}"`}});
+    return{t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?(c.cards.some(isPr)&&!S.fatto[c.id+"-"+c.cards.findIndex(isPr)]?"✓ · esercizio":"✓"):d?`${d}/${al.length}`:"",attr:`data-lez="${i}"`}});
   if(cur>=0){items[cur].cur=true;items[cur].r=(items[cur].r?items[cur].r+" · ":"")+"continua →"}
   const paras=(book.intro||"").split(/\n\n+/).filter(Boolean),eth=paras.filter(p=>/autorizz|etic|reato|legal|isolat|laborator|macchina virtuale|\bVM\b/i.test(p)),rest=paras.filter(p=>!eth.includes(p));
   const intro=paras.length?`${eth.length?`<div class="note"><b>Prima di iniziare</b>${eth.map(p=>`<p>${inl(p)}</p>`).join("")}</div>`:""}<details class="stuck"><summary>Come usare questo libro</summary>${(rest.length?rest:paras).map(p=>`<p>${inl(p)}</p>`).join("")}</details>`:"";
-  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro ${book.n} · ${esc(book.title)}. Per aprire il capitolo successivo devi superare il quiz.</p>${intro}${rowsHtml(items)}</div>`;
+  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro ${book.n} · ${esc(book.title)}. Ogni capitolo ha tre passi: studio, quiz, esercitazione. Per aprire il capitolo successivo devi superare il quiz.</p>${intro}${rowsHtml(items)}</div>`;
 }
 function qlist(){
   const dn=due().length;let items=[];
   if(dn)items.push({t:"Ripasso",r:`${dn} ${dn===1?"carta":"carte"} →`,attr:'data-go="review"',cur:true});
   book.chapters.forEach((c,i)=>{if(!unlocked(i))return items.push({t:`${c.n}. ${esc(c.title)}`,r:"bloccato",attr:lock(i),lk:true});
+    {const al0=allowed(c);if(!S.chDone[c.id]&&!al0.every(k=>S.seen[c.id+"-"+k]))return items.push({t:`${c.n}. ${esc(c.title)}`,r:"prima la lezione",attr:`data-lez="${i}"`})}
     const b=S.quiz[c.id],at=S.att[c.id]||[];
     const fd=t=>new Date(t).toLocaleDateString("it-IT",{day:"numeric",month:"short"});
     const after=at.length?`<div class="att"><p class="mut">Tentativi: ${at.slice(-6).map(x=>`<span class="${x.p>=PASSPCT?"ok":""}">${x.p}%</span> <small>${LV[x.l==null?1:x.l][0]} · ${fd(x.t)}</small>`).join(" · ")}</p><p class="mut">Migliore: <b>${b}%</b>${S.chDone[c.id]?" · superato":""} <button class="lnk" data-qreset="${i}">Azzera e riprova</button></p></div>`:"";
@@ -360,8 +361,8 @@ function glc(){
 }
 function pra(){
   const ex=exercises();const cur=ex.findIndex(e=>!e.locked&&!e.done);
-  const items=ex.map((e,k)=>e.locked?{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:"bloccato",attr:lock(e.ci),lk:true}:{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:e.done?"✓":k===cur?"da fare →":"",attr:`data-prac="${k}"`,cur:k===cur});
-  return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Pratica passo passo, sulla tua macchina virtuale o su sistemi autorizzati. I comandi si provano al computer: dal telefono puoi leggere i passaggi.</p>${rowsHtml(items)}</div>`;
+  const items=ex.map((e,k)=>e.locked?{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:"prima il quiz",attr:`data-xlock="${e.ci}"`,lk:true}:{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:e.done?"✓":k===cur?"da fare →":"",attr:`data-prac="${k}"`,cur:k===cur});
+  return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Ogni esercitazione si apre dopo aver studiato il capitolo e superato il suo quiz. Si fa sulla tua macchina virtuale o su sistemi autorizzati: i comandi si provano al computer, dal telefono puoi leggere i passaggi.</p>${rowsHtml(items)}</div>`;
 }
 function blocksHtml(bs,ch){const h=bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t==="code"?`<pre><button class="copy">Copia</button><code>${esc(b.s)}</code></pre>`:`<${b.t}${b.t==="ol"&&b.start>1?` start="${b.start}"`:""}>${b.items.map(i=>`<li>${inl(i)}</li>`).join("")}</${b.t}>`).join("");return ch?linkTerms(h,ch):h}
 function linkTerms(html,ch){
@@ -403,10 +404,10 @@ function prac(){
   $("#app").innerHTML=topBar(ch,k,ex.length,`${ch.n}. ${esc(ch.title)}`,`${k+1} di ${ex.length}`,"pra")+`<div class="wrap card in"><p class="kind">Esercizio</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}
   ${ch.stuck&&ch.stuck.length?`<details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(x=>`<li>${inl(x)}</li>`).join("")}</ul></details>`:""}
   <button class="fatto ${S.fatto[key]?"on":""}" id="fatto" aria-pressed="${!!S.fatto[key]}"><i>${S.fatto[key]?"✓":""}</i><span><b>Fatto!</b></span></button></div>`;
-  const nk=ex.findIndex((x,j)=>j>k&&!x.locked),pk=ex.map((x,j)=>j).filter(j=>j<k&&!ex[j].locked).pop(),hasNext=nk>=0;
-  foot(`${pk!==undefined?`<button class="btn sec" id="prev" aria-label="Esercizio precedente">←</button>`:""}<button class="btn ${S.fatto[key]?"y":""}" id="nextc">${hasNext?"Prossimo esercizio →":"Elenco esercizi"}</button>`);
+  const nk=ex.findIndex((x,j)=>j>k&&!x.locked),pk=ctx.flow?undefined:ex.map((x,j)=>j).filter(j=>j<k&&!ex[j].locked).pop(),hasNext=nk>=0,fci=book.chapters.indexOf(ch),fnext=ctx.flow&&fci<book.chapters.length-1;
+  foot(`${pk!==undefined?`<button class="btn sec" id="prev" aria-label="Esercizio precedente">←</button>`:""}<button class="btn ${S.fatto[key]?"y":""}" id="nextc">${ctx.flow?(fnext?"Prossimo capitolo →":"Fine del libro →"):hasNext?"Prossimo esercizio →":"Elenco esercizi"}</button>`);
   $("#prev")&&($("#prev").onclick=()=>{ctx.k=pk;prac();scrollTo(0,0)});
-  $("#nextc").onclick=()=>{if(hasNext){ctx.k=nk;prac();scrollTo(0,0)}else go("pra")};
+  $("#nextc").onclick=()=>{if(ctx.flow){if(fnext){S.pos={ch:fci+1,card:startCard(fci+1)};save();go("study")}else go("qlist")}else if(hasNext){ctx.k=nk;prac();scrollTo(0,0)}else go("pra")};
   $("#fatto").onclick=()=>{if(S.fatto[key])delete S.fatto[key];else{S.fatto[key]=today();logEv("Esercizio fatto: cap. "+ch.n+", "+c.h)}save();prac()};
   bindCopy();
 }
@@ -431,16 +432,16 @@ function quiz(){
 function answer(k){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==null)return;ctx.ans=k;if(k===q.a)ctx.right++;else{ctx.wrong.push({i:it.i,given:k});const ch=curCh();S.err=S.err||{};const e=S.err[ch.id]=S.err[ch.id]||{n:0,q:[]};e.n++;e.q=[...e.q.filter(z=>z!==q.q),q.q].slice(-8)}quiz()}
 function nextQ(){ctx.k++;ctx.ans=null;quiz();scrollTo(0,0)}
 function quizEnd(ch){
-  const nextBook=BOOKS.find(b=>b.n===book.n+1);const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
+  const nextBook=BOOKS.find(b=>b.n===book.n+1);const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length,xi=exercises().findIndex(e=>e.ch===ch);
   if(!ctx.ended){ctx.ended=true;S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,pct);(S.att[ch.id]=S.att[ch.id]||[]).push({t:Date.now(),p:pct,r:ctx.right,n:N,l:ctx.lv==null?1:ctx.lv});S.att[ch.id]=S.att[ch.id].slice(-30);
     logEv("Quiz cap. "+ch.n+" ("+LV[ctx.lv==null?1:ctx.lv]+"): "+ctx.right+"/"+N+" ("+pct+"%)"+(ok?" superato":" non superato"));
     if(ok){S.chDone[ch.id]=S.chDone[ch.id]||today();const t=today();ch.flash.forEach(f=>{if(!S.flash[f.id])S.flash[f.id]={box:0,due:addDays(t,1)}})}
     save()}
   const wr=ctx.wrong.map(w=>{const q=ch.quiz[w.i];return `<div class="wr"><b>${inl(q.q)}</b><p class="mut">La tua risposta: ${inl(q.o[w.given])}</p><p>Risposta giusta: <b>${inl(q.o[q.a])}</b>. ${inl(q.x)}</p></div>`}).join("");
   $("#app").innerHTML=`<div class="wrap card in"><div style="text-align:center;padding:6vh 0 8px"><p class="mut">Quiz · ${ch.n}. ${esc(ch.title)}</p><p class="big">${ctx.right}/${N}</p><h2>${pct}%</h2>
-  <p>${ok?(hasNext?`Superato! Hai sbloccato il capitolo ${ni+1}.`:`Superato! Hai completato il libro.${nextBook?(bookOpen(nextBook.id)?" Puoi passare al Libro "+nextBook.n+" · "+nextBook.title+".":" Per aprire il Libro "+nextBook.n+" rispondi a 3 domande aperte."):""}`):`Non ancora: servono almeno ${PASSPCT}%. Rileggi gli errori qui sotto e riprova con domande nuove.`}</p></div>
+  <p>${ok?(hasNext?`Superato! Hai sbloccato il capitolo ${ni+1}.${xi>=0?" Ora fai l'esercitazione di questo capitolo.":""}`:`Superato! Hai completato il libro.${xi>=0?" Resta l'esercitazione di questo capitolo.":""}${nextBook?(bookOpen(nextBook.id)?" Puoi passare al Libro "+nextBook.n+" · "+nextBook.title+".":" Per aprire il Libro "+nextBook.n+" rispondi a 3 domande aperte."):""}`):`Non ancora: servono almeno ${PASSPCT}%. Rileggi gli errori qui sotto e riprova con domande nuove.`}</p></div>
   ${wr?`<h3 style="margin-top:28px">${ctx.wrong.length===1?"La risposta da rivedere":"Le risposte da rivedere"}</h3>${wr}`:""}</div>`;
-  foot(ok?`<button class="btn sec" data-go="qlist">Quiz</button>${hasNext?`<button class="btn y" data-lez="${ni}">Vai al prossimo argomento →</button>`:(nextBook?(bookOpen(nextBook.id)?`<button class="btn y" data-book="${nextBook.id}">Vai al Libro ${nextBook.n} →</button>`:`<button class="btn y" data-go="open">Domande aperte →</button>`):"")}`:`<button class="btn sec" data-lez="${book.chapters.indexOf(ch)}">Rivedi la lezione</button><button class="btn y" id="retry">Riprova →</button>`);
+  foot(ok&&xi>=0?`<button class="btn sec" data-go="qlist">Quiz</button><button class="btn y" data-xprac="${xi}">Vai all'esercitazione →</button>`:ok?`<button class="btn sec" data-go="qlist">Quiz</button>${hasNext?`<button class="btn y" data-lez="${ni}">Vai al prossimo argomento →</button>`:(nextBook?(bookOpen(nextBook.id)?`<button class="btn y" data-book="${nextBook.id}">Vai al Libro ${nextBook.n} →</button>`:`<button class="btn y" data-go="open">Domande aperte →</button>`):"")}`:`<button class="btn sec" data-lez="${book.chapters.indexOf(ch)}">Rivedi la lezione</button><button class="btn y" id="retry">Riprova →</button>`);
   $("#retry")&&($("#retry").onclick=()=>go("quiz"));
 }
 /* ---------- domande aperte di fine libro (Claude le crea e le valuta) ---------- */
@@ -545,6 +546,8 @@ document.addEventListener("click",e=>{
   const lk=e.target.closest("[data-locked]");if(lk){const i=+lk.dataset.locked;const close=overlay(`<h2>Capitolo bloccato</h2><p>Supera il quiz del capitolo ${i} con almeno ${PASSPCT}% per aprire questo.</p><div class="row c"><button class="btn sec" id="lko">Ok</button><button class="btn y" id="lkq">Vai al quiz</button></div>`);$("#lko").onclick=close;$("#lkq").onclick=()=>{close();S.pos.ch=i-1;save();go("quiz")};return}
   const gc=e.target.closest("[data-gl]");if(gc){go("glc",{ch:+gc.dataset.gl});return}
   const q=e.target.closest("[data-quiz]");if(q){S.pos.ch=+q.dataset.quiz;save();go("quiz");return}
+  const xp=e.target.closest("[data-xprac]");if(xp){go("prac",{k:+xp.dataset.xprac,flow:1});return}
+  const xl=e.target.closest("[data-xlock]");if(xl){const i=+xl.dataset.xlock;const close=overlay(`<h2>Prima il quiz</h2><p>L'esercitazione del capitolo ${i+1} si apre dopo aver studiato il capitolo e superato il quiz con almeno ${PASSPCT}%.</p><div class="row c"><button class="btn sec" id="lko">Ok</button><button class="btn y" id="lkq">Vai al capitolo</button></div>`);$("#lko").onclick=close;$("#lkq").onclick=()=>{close();if(!unlocked(i)){S.pos.ch=i-1;save();go("quiz")}else{S.pos={ch:i,card:startCard(i)};save();go("study")}};return}
   const p=e.target.closest("[data-prac]");if(p){go("prac",{k:+p.dataset.prac});return}
 });
 document.addEventListener("keydown",e=>{
