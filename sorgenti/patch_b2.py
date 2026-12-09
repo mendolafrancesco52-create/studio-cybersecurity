@@ -1,0 +1,6 @@
+P(2,"Cosa indica una s nei permessi del proprietario?","Sicurezza massima: il file è protetto da ogni modifica","File segreto: nascosto agli altri utenti","Servizio: il file è avviato come servizio")
+P(2,"Perché passwd ha una s, pur modificando un file di root?","Perché è un virus che si nasconde tra i comandi","Perché il file è cifrato e solo root lo decifra","Perché si trova nella cartella temporanea /tmp")
+P(2,"Quale comando elenca i servizi attivi?","ps -x, che elenca tutti i processi dell'utente","ls /etc, che elenca i file di configurazione","cat services, che mostra il file dei servizi")
+P(2,"Cosa mostra apt policy nome?","I permessi del pacchetto sul disco","Le porte di rete usate dal pacchetto","Gli utenti che hanno installato il pacchetto")
+P(2,"ping -c 1 -W 2 \"$host\" in un if serve a...","Aprire il sito web dell'host nel browser","Cambiare l'indirizzo dell'host nello script","Scaricare un file dall'host indicato")
+P(2,"Hai trovato un sacco di 'Failed password' da uno stesso IP. Cosa potrebbe indicare?","Un aggiornamento in corso che chiede la password","Un backup che si collega al server con credenziali vecchie","Un cavo difettoso che invia pacchetti ripetuti")

@@ -1,0 +1,5 @@
+P(17,"Un collega dice: 'Il modello ha ottimi risultati nel notebook, mettiamolo subito in produzione'. Che cosa manca di più?","Un modello più grande, perché quello del notebook è troppo piccolo","Un nome più elegante per il modello da pubblicare","Più feature scelte a caso per aumentare il richiamo")
+P(17,"Che cos'è la deriva dei dati?","Un errore nel file CSV che altera le colonne del dataset","Un tipo di attacco di rete che altera i pacchetti","Un tipo di modello che si aggiorna da solo")
+P(17,"Chi è responsabile di un sistema di rilevamento basato sul ML?","Il modello stesso, perché è lui a decidere gli alert","Nessuno in particolare, perché è un sistema automatico","Il SIEM, perché è lì che arrivano gli alert")
+P(17,"Che cos'è un limite noto?","Un limite di velocità del programma, dichiarato in anticipo","Un limite di dimensione del file CSV in ingresso","Un tipo di attacco che il sistema blocca sempre")
+P(17,"Quanto deve essere lunga la documentazione secondo il capitolo?","Almeno cento pagine, per coprire ogni caso","Nessuna pagina: il codice basta a spiegarsi","Solo un titolo e il nome dell'autore")
