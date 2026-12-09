@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sostituisce alternative troppo corte/generiche con altre plausibili, per domande indicate per testo.
 Idempotente. Uso: python3 patch_distr.py (dopo make_book/quiz_postfix). PATCH[(libro, testo domanda)] = (d1,d2,d3)"""
-import json, os
+import json, os, hashlib
 here = os.path.dirname(os.path.abspath(__file__))
 PATCH = {}
 def P(n, q, *d): assert len(d) == 3; PATCH[(n, q)] = d
@@ -9,15 +9,44 @@ exec(open(os.path.join(here,'patch_b1.py'),encoding='utf-8').read())
 exec(open(os.path.join(here,'patch_b2.py'),encoding='utf-8').read())
 exec(open(os.path.join(here,'patch_b3.py'),encoding='utf-8').read())
 exec(open(os.path.join(here,'patch_b17.py'),encoding='utf-8').read())
+import glob
+for _f in sorted(glob.glob(os.path.join(here,'patch_b[0-9]*.py'))):
+    if os.path.basename(_f) not in ('patch_b1.py','patch_b2.py','patch_b3.py','patch_b17.py'): exec(open(_f,encoding='utf-8').read())
 done = 0; seen = set()
 for n in sorted({k[0] for k in PATCH}):
     f = os.path.join(here, "..", "content", f"libro{n}.json"); b = json.load(open(f))
     for c in b["chapters"]:
         for q in c["quiz"]:
             k = (n, q["q"])
+            if k not in PATCH: k = (n, hashlib.md5(q["q"].encode()).hexdigest()[:6])
             if k in PATCH and len(q["o"]) == 4:
                 r = q["o"][q["a"]]; d = list(PATCH[k]); new = []
                 for j in range(4): new.append(r if j == q["a"] else d.pop(0))
                 q["o"] = new; done += 1; seen.add(k)
     json.dump(b, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
 print("patch applicate:", done, "su", len(PATCH), "non trovate:", [k for k in PATCH if k not in seen][:5])
+
+# --- passo finale: toglie le alternative che ripetono (o parafrasano) la risposta giusta, rimettendo le originali ---
+import difflib
+_orig = json.load(open(os.path.join(here, "orig_wrongs.json"), encoding="utf-8"))
+def _sim(a, b): return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
+fixed = 0
+for n in sorted({k[0] for k in PATCH}):
+    if n < 9 or str(n) not in _orig: continue
+    f = os.path.join(here, "..", "content", f"libro{n}.json"); b = json.load(open(f))
+    for c in b["chapters"]:
+        for q in c["quiz"]:
+            k = (n, q["q"])
+            if k not in PATCH: k = (n, hashlib.md5(q["q"].encode()).hexdigest()[:6])
+            if k not in PATCH or len(q["o"]) != 4: continue
+            r = q["o"][q["a"]]
+            bad = [j for j, o in enumerate(q["o"]) if j != q["a"] and _sim(r, o) >= 0.5]
+            if not bad: continue
+            cands = [o for ws in _orig[str(n)].get(q["q"], []) for o in ws if _sim(r, o) < 0.5 and o not in q["o"]]
+            cands.sort(key=len, reverse=True)
+            for j in bad:
+                rest = [x for i, x in enumerate(q["o"]) if i != j]
+                for o in list(cands):
+                    if all(_sim(o, x) < 0.6 for x in rest): q["o"][j] = o; cands.remove(o); fixed += 1; break
+    json.dump(b, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
+print("alternative simili alla giusta rimesse a posto:", fixed)
