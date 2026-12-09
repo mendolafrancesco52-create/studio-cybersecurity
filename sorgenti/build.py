@@ -5,6 +5,9 @@ from extra2_libro1 import GLOSS, TF
 from extra3_libro1 import MC as MC3, TF as TF3
 from extra4_libro1 import MC4, TF4
 from extra5_libro1 import MC5, TF5
+from extra6_libro1 import X
+from extra6b_libro1 import Y
+XX = {**X, **Y}
 
 src = open(os.path.join(os.path.dirname(__file__), "src/libro1.md")).read()
 
@@ -67,6 +70,17 @@ for c in chapters:  # livelli (0 facile, 1 medio, 2 difficile) e rimozione di ev
         q["l"] = 0 if k < n_old else (1 if k < n_old + n_mid else 2)
         out.append(q)
     c["quiz"] = out
+def _new(c):
+    x = XX[c["n"]]; have = {q["q"] for q in c["quiz"]}
+    for lv, key in enumerate(["e", "m", "h"]):
+        items = x[key] + (x["ht"] if key == "h" else [])
+        for it in items:
+            q = ({"q": it[0], "o": it[1], "a": it[2], "x": it[3]} if len(it) == 4 else
+                 {"q": "Vero o falso? " + it[0], "o": ["Vero", "Falso"], "a": 0 if it[1] else 1, "x": it[2]})
+            if q["q"] in have: continue
+            have.add(q["q"]); q["l"] = lv; c["quiz"].append(q)
+for c in chapters:
+    _new(c)
 book = {"id": "libro1", "n": 1, "title": "Reti", "sub": "Come viaggiano i dati, da casa tua a Internet", "chapters": chapters}
 os.makedirs(os.path.join(os.path.dirname(__file__), "..", "content"), exist_ok=True)
 json.dump(book, open(os.path.join(os.path.dirname(__file__), "..", "content", "libro1.json"), "w"), ensure_ascii=False, separators=(",", ":"))
