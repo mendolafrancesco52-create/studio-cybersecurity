@@ -151,6 +151,14 @@ header.top{border-bottom:1px solid var(--pl2)}
 .rows{margin:28px 0 40px}
 .tile{background:none;border-radius:0;border:0;border-top:1px solid var(--pl2);padding:16px 2px;margin:0;min-height:62px;justify-content:space-between;font-size:18px}
 .tile.cur .tx{font-weight:700}
+.tile.lk{color:var(--mut)}
+.gt{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;text-align:inherit;display:inline}
+#gp{position:fixed;left:0;right:0;bottom:88px;z-index:12}
+.gpin{background:var(--bg);border:1px solid var(--ink);border-radius:14px;padding:16px 44px 8px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);position:relative}
+.gpin p{margin:4px 0 2px;font-size:16px}
+.gx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;font-size:16px}
+.gl dt.hl{border-left:3px solid var(--y);padding-left:12px}.gl dd.hl{border-left:3px solid var(--y);padding-left:12px;margin-left:0}
+.wr{border-top:1px solid var(--pl2);padding:16px 0}.wr p{margin:6px 0 0}
 .lnk{background:none;border:0;padding:8px 0;font-size:inherit;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:44px}
 .gl{margin:20px 0 0}.gl dt{font-weight:700;margin-top:22px}.gl dd{margin:4px 0 0;color:var(--ink);max-width:62ch}
 .tabs button{padding-left:10px;padding-right:10px}
@@ -197,7 +205,7 @@ header.top{border-bottom:1px solid var(--pl2)}
 {
 const BOOKS=[{id:"libro1",n:1,title:"Reti",file:"content/libro1.json"},
  {id:"libro2",n:2,title:"Linux",soon:true},{id:"libro3",n:3,title:"Fondamenti di sicurezza",soon:true},{id:"libro4",n:4,title:"Analisi del traffico",soon:true}];
-const INTERVALS=[1,2,4,8,16,32];
+const INTERVALS=[1,2,4,8,16,32],QN=8,PASSPCT=70;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>");
@@ -209,7 +217,7 @@ const BOOK_ICON=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 const TARGET=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>`;
 
 let book=null,S=fresh(),view="lez",ctx={};
-function fresh(){return{v:2,pos:{ch:0,card:0},seen:{},fatto:{},chDone:{},quiz:{},flash:{},days:[],log:[],at:0,wiped:0,fs:18,timerOff:false,device:"auto"}}
+function fresh(){return{v:3,lastQ:{},pos:{ch:0,card:0},seen:{},fatto:{},chDone:{},quiz:{},flash:{},days:[],log:[],at:0,wiped:0,fs:18,timerOff:false,device:"auto"}}
 function logEv(e){S.log.push({t:Date.now(),e})}
 const LOCAL_KEYS=["fs","timerOff","device"];
 
@@ -218,14 +226,19 @@ const mqNarrow=matchMedia("(max-width:760px)"),mqTouch=matchMedia("(pointer:coar
 function phone(){if(S.device==="phone")return true;if(S.device==="pc")return false;return mqNarrow.matches||(mqTouch.matches&&innerWidth<1100)}
 const isPr=c=>c.kind==="pratica";
 function allowed(ch){return ch.cards.map((c,i)=>i).filter(i=>!isPr(ch.cards[i]))}
-function exercises(){const out=[];book.chapters.forEach((ch,ci)=>{const i=ch.cards.findIndex(isPr);if(i>=0)out.push({ci,i,ch,done:!!S.fatto[ch.id+"-"+i]})});return out}
+function exercises(){const out=[];book.chapters.forEach((ch,ci)=>{const i=ch.cards.findIndex(isPr);if(i>=0)out.push({ci,i,ch,done:!!S.fatto[ch.id+"-"+i],locked:!unlocked(ci)})});return out}
 
 /* ---------- salvataggio ---------- */
 let db=null,uid=null,ready=false,saving=false,again=false;
-function loadLocal(){try{const r=localStorage.getItem("cyb-state");if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}}
+function norm(x){/* versioni vecchie: il capitolo conta come superato solo con almeno 5 risposte giuste su 7 */
+  if(!x||x.v>=3)return x;x.chDone=x.chDone||{};x.quiz=x.quiz||{};
+  for(const id of Object.keys(x.chDone))if((x.quiz[id]||0)<5)delete x.chDone[id];
+  for(const id of Object.keys(x.quiz))x.quiz[id]=Math.round(x.quiz[id]/7*100);
+  x.v=3;return x}
+function loadLocal(){try{const r=localStorage.getItem("cyb-state");if(r)S=Object.assign(fresh(),norm(JSON.parse(r)))}catch(e){}}
 function save(){S.at=Date.now();try{localStorage.setItem("cyb-state",JSON.stringify(S))}catch(e){}if(db&&uid&&ready)push();gh.schedule()}
 /* unione di due storici: non si perde nulla */
-function adopt(remote){/* se l'altro lato ha cancellato lo storico dopo di noi, vince la cancellazione */
+function adopt(remote){remote=norm(remote);/* se l'altro lato ha cancellato lo storico dopo di noi, vince la cancellazione */
   if((remote.wiped||0)>(S.wiped||0)){const k={};for(const x of LOCAL_KEYS)k[x]=S[x];S=Object.assign(fresh(),remote,k)}
   else if((S.wiped||0)>(remote.at||0)){/* abbiamo cancellato noi dopo l'ultimo salvataggio remoto: teniamo il locale */}
   else S=merge(S,remote)}
@@ -272,6 +285,7 @@ async function connect(){
 function markDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}}
 function streak(){let n=0,d=today();if(!S.days.includes(d))d=addDays(d,-1);while(S.days.includes(d)){n++;d=addDays(d,-1)}return n}
 function due(){const t=today(),out=[];for(const ch of book.chapters){if(!S.chDone[ch.id])continue;for(const f of ch.flash){const st=S.flash[f.id]||{box:0,due:t};if(st.due<=t)out.push(Object.assign({ch:ch.n},f))}}return out}
+function unlocked(ci){return ci===0||!!S.chDone[book.chapters[ci-1].id]}
 function curCh(){return book.chapters[S.pos.ch]}
 function chProgress(ch){const al=allowed(ch);const d=al.filter(i=>S.seen[ch.id+"-"+i]).length;return{d,n:al.length}}
 function readMin(c){const w=JSON.stringify(c.b).split(/\s+/).length;return Math.max(1,Math.round(w/170))+(isPr(c)?4:0)}
@@ -286,6 +300,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 
 /* ---------- viste ---------- */
 function render(){
+  hideTerm();
   document.documentElement.style.setProperty("--fs",S.fs+"px");
   if(phone()&&(view==="pra"||view==="prac"))view="lez";
   document.body.classList.toggle("focus",["study","quiz","review","prac"].includes(view));
@@ -295,7 +310,7 @@ function render(){
   else if(view==="qlist"){a.innerHTML=qlist();foot("")}
   else if(view==="pra"){a.innerHTML=pra();foot("")}
   else if(view==="gl"){a.innerHTML=gl();foot("")}
-  else if(view==="glc"){a.innerHTML=glc();foot("")}
+  else if(view==="glc"){a.innerHTML=glc();foot("");if(ctx.term!=null)setTimeout(()=>$("#gt-"+ctx.term)?.scrollIntoView({block:"center"}),30)}
   else if(view==="study")study();
   else if(view==="quiz")quiz();
   else if(view==="review")review();
@@ -303,19 +318,22 @@ function render(){
   else if(view==="set"){a.innerHTML=settings();foot("")}
   bindCopy();
 }
-function rowsHtml(items){return `<div class="rows">${items.map(x=>`<button class="tile${x.cur?" cur":""}" ${x.attr}><span class="tx">${x.t}</span><span class="mut">${x.r||""}</span></button>`).join("")}</div>`}
+function rowsHtml(items){return `<div class="rows">${items.map(x=>`<button class="tile${x.cur?" cur":""}${x.lk?" lk":""}" ${x.attr}><span class="tx">${x.t}</span><span class="mut">${x.r||""}</span></button>`).join("")}</div>`}
+function lock(i){return `data-locked="${i}"`}
 function lez(){
   let cur=-1;
-  const items=book.chapters.map((c,i)=>{const al=allowed(c),d=al.filter(k=>S.seen[c.id+"-"+k]).length,full=d===al.length;if(cur<0&&!full)cur=i;
-    return{t:`${c.n}. ${esc(c.title)}`,r:full?"✓":d?`${d}/${al.length}`:"",attr:`data-lez="${i}"`}});
+  const items=book.chapters.map((c,i)=>{if(!unlocked(i))return{t:`${c.n}. ${esc(c.title)}`,r:"bloccato",attr:lock(i),lk:true};
+    const al=allowed(c),d=al.filter(k=>S.seen[c.id+"-"+k]).length,full=d===al.length;if(cur<0&&!S.chDone[c.id])cur=i;
+    return{t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?"✓":d?`${d}/${al.length}`:"",attr:`data-lez="${i}"`}});
   if(cur>=0){items[cur].cur=true;items[cur].r=(items[cur].r?items[cur].r+" · ":"")+"continua →"}
-  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro 1 · Reti</p>${rowsHtml(items)}</div>`;
+  return `<div class="wrap in"><h1>Lezioni</h1><p class="mut">Libro 1 · Reti. Per aprire il capitolo successivo devi superare il quiz.</p>${rowsHtml(items)}</div>`;
 }
 function qlist(){
   const dn=due().length;let items=[];
   if(dn)items.push({t:"Ripasso",r:`${dn} ${dn===1?"carta":"carte"} →`,attr:'data-go="review"',cur:true});
-  book.chapters.forEach((c,i)=>items.push({t:`${c.n}. ${esc(c.title)}`,r:S.quiz[c.id]!=null?`${S.quiz[c.id]}/${c.quiz.length}`:"",attr:`data-quiz="${i}"`}));
-  return `<div class="wrap in"><h1>Quiz</h1><p class="mut">Risposta multipla e vero o falso, con la correzione subito.</p>${rowsHtml(items)}</div>`;
+  book.chapters.forEach((c,i)=>{if(!unlocked(i))return items.push({t:`${c.n}. ${esc(c.title)}`,r:"bloccato",attr:lock(i),lk:true});
+    const b=S.quiz[c.id];items.push({t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?`✓ ${b}%`:b!=null?`${b}%`:"",attr:`data-quiz="${i}"`})});
+  return `<div class="wrap in"><h1>Quiz</h1><p class="mut">${QN} domande a caso per capitolo, tra risposta multipla e vero o falso. Servono almeno ${PASSPCT}% di risposte giuste per aprire il capitolo successivo; se non basta, riprovi con domande nuove.</p>${rowsHtml(items)}</div>`;
 }
 function gl(){
   const items=book.chapters.map((c,i)=>({t:`${c.n}. ${esc(c.title)}`,r:`${c.gloss.length} termini`,attr:`data-gl="${i}"`}));
@@ -323,15 +341,30 @@ function gl(){
 }
 function glc(){
   const c=book.chapters[ctx.ch||0],n=book.chapters.length,i=ctx.ch||0;
-  return `<div class="wrap in"><p class="mut"><button class="lnk" data-go="gl">← Glossario</button></p><h1>${c.n}. ${esc(c.title)}</h1><dl class="gl">${c.gloss.map(g=>`<dt>${esc(g.t)}</dt><dd>${inl(g.d)}</dd>`).join("")}</dl>
+  return `<div class="wrap in"><p class="mut"><button class="lnk" data-go="gl">← Glossario</button></p><h1>${c.n}. ${esc(c.title)}</h1><dl class="gl">${c.gloss.map((g,k)=>`<dt id="gt-${k}" class="${ctx.term===k?"hl":""}">${esc(g.t)}</dt><dd class="${ctx.term===k?"hl":""}">${inl(g.d)}</dd>`).join("")}</dl>
   <div class="row" style="margin:28px 0 40px">${i>0?`<button class="btn sec" data-gl="${i-1}">←</button>`:""}${i<n-1?`<button class="btn sec" data-gl="${i+1}" style="flex:1">Capitolo ${i+2} →</button>`:""}</div></div>`;
 }
 function pra(){
-  const ex=exercises();let cur=ex.findIndex(e=>!e.done);
-  const items=ex.map((e,k)=>({t:`${e.ch.n}. ${esc(e.ch.title)}`,r:e.done?"✓":k===cur?"da fare →":"",attr:`data-prac="${k}"`,cur:k===cur}));
+  const ex=exercises();const cur=ex.findIndex(e=>!e.locked&&!e.done);
+  const items=ex.map((e,k)=>e.locked?{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:"bloccato",attr:lock(e.ci),lk:true}:{t:`${e.ch.n}. ${esc(e.ch.title)}`,r:e.done?"✓":k===cur?"da fare →":"",attr:`data-prac="${k}"`,cur:k===cur});
   return `<div class="wrap in"><h1>Esercitazioni</h1><p class="mut">Pratica passo passo, solo sul tuo PC, sulla tua macchina virtuale o su sistemi autorizzati.</p>${rowsHtml(items)}</div>`;
 }
-function blocksHtml(bs){return bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t==="code"?`<pre><button class="copy">Copia</button><code>${esc(b.s)}</code></pre>`:`<${b.t}${b.t==="ol"&&b.start>1?` start="${b.start}"`:""}>${b.items.map(i=>`<li>${inl(i)}</li>`).join("")}</${b.t}>`).join("")}
+function blocksHtml(bs,ch){const h=bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t==="code"?`<pre><button class="copy">Copia</button><code>${esc(b.s)}</code></pre>`:`<${b.t}${b.t==="ol"&&b.start>1?` start="${b.start}"`:""}>${b.items.map(i=>`<li>${inl(i)}</li>`).join("")}</${b.t}>`).join("");return ch?linkTerms(h,ch):h}
+function linkTerms(html,ch){
+  const keys=[];ch.gloss.forEach((g,i)=>g.t.replace(/\s*\([^)]*\)/g,"").split(/\s*\/\s*/).filter(Boolean).forEach(k=>keys.push([k,i])));
+  if(!keys.length)return html;keys.sort((a,b)=>b[0].length-a[0].length);
+  const map=new Map(keys.map(([k,i])=>[k.toLowerCase(),i]));
+  const re=new RegExp("(?<![\\p{L}\\p{N}])("+keys.map(([k])=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\p{L}\\p{N}])","giu");
+  const used=new Set;let skip=0;
+  return html.split(/(<[^>]+>)/).map(seg=>{
+    if(seg[0]==="<"){const m=/^<(\/?)(pre|code|button)\b/i.exec(seg);if(m)skip+=m[1]?-1:1;return seg}
+    if(skip>0||!seg)return seg;
+    return seg.replace(re,m=>{const i=map.get(m.toLowerCase());if(i===undefined||used.has(i))return m;used.add(i);return `<button class="gt" data-term="${ch.id}:${i}">${m}</button>`})
+  }).join("")}
+function showTerm(ref){const [id,i]=ref.split(":");const ci=book.chapters.findIndex(c=>c.id===id),g=book.chapters[ci].gloss[+i];
+  let p=$("#gp");if(!p){p=document.createElement("div");p.id="gp";document.body.appendChild(p)}
+  p.innerHTML=`<div class="wrap"><div class="gpin in"><button class="gx" aria-label="Chiudi">✕</button><b>${esc(g.t)}</b><p>${inl(g.d)}</p><button class="lnk" data-gopen="${ci}:${i}">Apri nel glossario →</button></div></div>`;p.classList.remove("hide")}
+function hideTerm(){const p=$("#gp");if(p)p.classList.add("hide")}
 function topBar(ch,idx,total,left,right,back){
   return `<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="${back||"lez"}" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line" aria-hidden="true"><span style="width:${Math.round((idx+1)/total*100)}%"></span></div></div><p class="mut sub"><span>${left}</span><span>${right||""}</span></p></div></div>`;
 }
@@ -340,7 +373,7 @@ function study(){
   const ch=curCh(),al=allowed(ch),i=S.pos.card,pos=al.indexOf(i),c=ch.cards[i],key=ch.id+"-"+i,total=al.length;
   S.seen[key]=1;markDay();save();
   const intro=pos===0?`<p class="goal">${inl(ch.goal)}</p>`:"";
-  $("#app").innerHTML=topBar(ch,pos,total,`${ch.n}. ${esc(ch.title)}`,`${pos+1} di ${total} · ~${readMin(c)} min`,"lez")+`<div class="wrap card in">${intro}<h2>${esc(c.h)}</h2>${blocksHtml(c.b)}<p class="note"><button class="lnk" data-gl="${S.pos.ch}">Termini di questo capitolo</button></p></div>`;
+  $("#app").innerHTML=topBar(ch,pos,total,`${ch.n}. ${esc(ch.title)}`,`${pos+1} di ${total} · ~${readMin(c)} min`,"lez")+`<div class="wrap card in">${intro}<h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}<p class="note"><button class="lnk" data-gl="${S.pos.ch}">Termini di questo capitolo</button></p></div>`;
   const last=pos===al.length-1;
   foot(`${pos>0?`<button class="btn sec" id="prev" aria-label="Scheda precedente">←</button>`:""}<button class="btn ${last?"y":""}" id="nextc">${last?"Fai il quiz":"Avanti"} →</button>`);
   $("#prev")&&($("#prev").onclick=()=>{S.pos.card=al[pos-1];save();study();scrollTo(0,0)});
@@ -350,39 +383,45 @@ function study(){
 function prac(){
   const ex=exercises(),e=ex[ctx.k||0],ch=e.ch,c=ch.cards[e.i],key=ch.id+"-"+e.i,k=ctx.k||0;
   markDay();
-  $("#app").innerHTML=topBar(ch,k,ex.length,`${ch.n}. ${esc(ch.title)}`,`${k+1} di ${ex.length}`,"pra")+`<div class="wrap card in"><p class="kind">Esercizio · al computer</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b)}
+  $("#app").innerHTML=topBar(ch,k,ex.length,`${ch.n}. ${esc(ch.title)}`,`${k+1} di ${ex.length}`,"pra")+`<div class="wrap card in"><p class="kind">Esercizio · al computer</p><h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}
   <details class="stuck"><summary>Se ti blocchi</summary><ul>${ch.stuck.map(x=>`<li>${inl(x)}</li>`).join("")}</ul></details>
   <button class="fatto ${S.fatto[key]?"on":""}" id="fatto" aria-pressed="${!!S.fatto[key]}"><i>${S.fatto[key]?"✓":""}</i><span><b>Fatto!</b></span></button></div>`;
-  const hasNext=k<ex.length-1;
-  foot(`${k>0?`<button class="btn sec" id="prev" aria-label="Esercizio precedente">←</button>`:""}<button class="btn ${S.fatto[key]?"y":""}" id="nextc">${hasNext?"Prossimo esercizio →":"Elenco esercizi"}</button>`);
-  $("#prev")&&($("#prev").onclick=()=>{ctx.k=k-1;prac();scrollTo(0,0)});
-  $("#nextc").onclick=()=>{if(hasNext){ctx.k=k+1;prac();scrollTo(0,0)}else go("pra")};
+  const nk=ex.findIndex((x,j)=>j>k&&!x.locked),pk=ex.map((x,j)=>j).filter(j=>j<k&&!ex[j].locked).pop(),hasNext=nk>=0;
+  foot(`${pk!==undefined?`<button class="btn sec" id="prev" aria-label="Esercizio precedente">←</button>`:""}<button class="btn ${S.fatto[key]?"y":""}" id="nextc">${hasNext?"Prossimo esercizio →":"Elenco esercizi"}</button>`);
+  $("#prev")&&($("#prev").onclick=()=>{ctx.k=pk;prac();scrollTo(0,0)});
+  $("#nextc").onclick=()=>{if(hasNext){ctx.k=nk;prac();scrollTo(0,0)}else go("pra")};
   $("#fatto").onclick=()=>{if(S.fatto[key])delete S.fatto[key];else{S.fatto[key]=today();logEv("Esercizio fatto: cap. "+ch.n+", "+c.h)}save();prac()};
   bindCopy();
 }
 function quiz(){
   const ch=curCh();
-  if(!ctx.qs){ctx.qs=ch.quiz.map((q,i)=>({i,ord:shuffle(q.o.map((_,k)=>k))}));ctx.k=0;ctx.right=0;ctx.first={};ctx.ans=null}
+  if(!ctx.qs){const prev=new Set((S.lastQ||{})[ch.id]||[]);
+    const idx=shuffle(ch.quiz.map((_,i)=>i)).sort((a,b)=>(prev.has(a)?1:0)-(prev.has(b)?1:0)).slice(0,Math.min(QN,ch.quiz.length));
+    ctx.qs=shuffle(idx).map(i=>({i,ord:ch.quiz[i].o.length===2?[0,1]:shuffle(ch.quiz[i].o.map((_,k)=>k))}));
+    ctx.k=0;ctx.right=0;ctx.wrong=[];ctx.ans=null;S.lastQ=S.lastQ||{};S.lastQ[ch.id]=idx}
   if(ctx.k>=ctx.qs.length)return quizEnd(ch);
-  const it=ctx.qs[ctx.k],q=ch.quiz[it.i],L="ABCD",retry=ctx.k>=ch.quiz.length;
-  $("#app").innerHTML=topBar(ch,Math.min(ctx.k,ch.quiz.length-1),ch.quiz.length,`${ch.n}. ${esc(ch.title)}`,retry?"Riproviamo":`${ctx.k+1} di ${ch.quiz.length}`,"qlist")+`<div class="wrap card in"><h2>${inl(q.q)}</h2>
+  const it=ctx.qs[ctx.k],q=ch.quiz[it.i],L="ABCD",N=ctx.qs.length;
+  $("#app").innerHTML=topBar(ch,ctx.k,N,`${ch.n}. ${esc(ch.title)}`,`${ctx.k+1} di ${N}`,"qlist")+`<div class="wrap card in"><h2>${inl(q.q)}</h2>
   ${it.ord.map((k,n)=>{let cl="";if(ctx.ans!==null){if(k===q.a)cl="ok";else if(k===ctx.ans)cl="no"}return `<button class="opt ${cl}" data-k="${k}" ${ctx.ans!==null?"disabled":""}><span class="l">${cl==="ok"?"✓":cl==="no"?"✕":L[n]}</span><span>${inl(q.o[k])}</span></button>`}).join("")}
   ${ctx.ans!==null?`<div class="fb in">${ctx.ans===q.a?`<b class="ok">Giusto!</b>`:`<b class="no">Non ancora.</b> La risposta giusta è quella in verde.`} ${inl(q.x)}</div>`:`<p class="kbd">Dal PC puoi rispondere anche con i tasti 1, 2, 3, 4</p>`}</div>`;
-  foot(ctx.ans!==null?`<button class="btn y" id="qn">${ctx.ans===q.a?"Avanti →":"Ok, la ritrovo alla fine →"}</button>`:"");
+  foot(ctx.ans!==null?`<button class="btn y" id="qn">${ctx.k===N-1?"Vedi il risultato →":"Avanti →"}</button>`:"");
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
   $("#qn")&&($("#qn").onclick=nextQ);
 }
-function answer(k){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==null)return;ctx.ans=k;if(!(it.i in ctx.first)){ctx.first[it.i]=k===q.a;if(k===q.a)ctx.right++}quiz()}
-function nextQ(){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==q.a)ctx.qs.push({i:it.i,ord:shuffle(it.ord)});ctx.k++;ctx.ans=null;quiz();scrollTo(0,0)}
+function answer(k){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==null)return;ctx.ans=k;if(k===q.a)ctx.right++;else ctx.wrong.push({i:it.i,given:k});quiz()}
+function nextQ(){ctx.k++;ctx.ans=null;quiz();scrollTo(0,0)}
 function quizEnd(ch){
-  const first=!S.chDone[ch.id];S.chDone[ch.id]=S.chDone[ch.id]||today();logEv("Quiz cap. "+ch.n+": "+ctx.right+"/"+ch.quiz.length+(first?" (capitolo completato)":""));S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,ctx.right);
-  const t=today();ch.flash.forEach(f=>{if(!S.flash[f.id])S.flash[f.id]={box:0,due:addDays(t,1)}});
-  const ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
-  save();
-  $("#app").innerHTML=`<div class="wrap card in" style="text-align:center;padding-top:15vh"><p class="mut">Quiz · ${ch.n}. ${esc(ch.title)}</p><p class="big">${ctx.right}/${ch.quiz.length}</p><p>${ctx.right>=ch.quiz.length-1?"Ottimo: le basi ci sono.":ctx.right>=ch.quiz.length*.6?"Bene. Le domande sbagliate le hai già riviste.":"Va benissimo così: nei prossimi giorni le ritrovi nel ripasso."}</p>
-  <p class="mut">${ch.flash.length} carte nel ripasso, da domani.</p></div>`;
-  foot(`<button class="btn sec" data-go="qlist">Quiz</button>${hasNext?`<button class="btn y" id="nx">Lezione ${ni+1} →</button>`:""}`);
-  $("#nx")&&($("#nx").onclick=()=>{S.pos={ch:ni,card:startCard(ni)};save();go("study")});
+  const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
+  if(!ctx.ended){ctx.ended=true;S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,pct);
+    logEv("Quiz cap. "+ch.n+": "+ctx.right+"/"+N+" ("+pct+"%)"+(ok?" superato":" non superato"));
+    if(ok){S.chDone[ch.id]=S.chDone[ch.id]||today();const t=today();ch.flash.forEach(f=>{if(!S.flash[f.id])S.flash[f.id]={box:0,due:addDays(t,1)}})}
+    save()}
+  const wr=ctx.wrong.map(w=>{const q=ch.quiz[w.i];return `<div class="wr"><b>${inl(q.q)}</b><p class="mut">La tua risposta: ${inl(q.o[w.given])}</p><p>Risposta giusta: <b>${inl(q.o[q.a])}</b>. ${inl(q.x)}</p></div>`}).join("");
+  $("#app").innerHTML=`<div class="wrap card in"><div style="text-align:center;padding:6vh 0 8px"><p class="mut">Quiz · ${ch.n}. ${esc(ch.title)}</p><p class="big">${ctx.right}/${N}</p><h2>${pct}%</h2>
+  <p>${ok?(hasNext?`Superato! Hai sbloccato il capitolo ${ni+1}.`:"Superato! Hai completato il libro."):`Non ancora: servono almeno ${PASSPCT}%. Rileggi gli errori qui sotto e riprova con domande nuove.`}</p></div>
+  ${wr?`<h3 style="margin-top:28px">${ctx.wrong.length===1?"La risposta da rivedere":"Le risposte da rivedere"}</h3>${wr}`:""}</div>`;
+  foot(ok?`<button class="btn sec" data-go="qlist">Quiz</button>${hasNext?`<button class="btn y" data-lez="${ni}">Vai al prossimo argomento →</button>`:""}`:`<button class="btn sec" data-lez="${book.chapters.indexOf(ch)}">Rivedi la lezione</button><button class="btn y" id="retry">Riprova →</button>`);
+  $("#retry")&&($("#retry").onclick=()=>go("quiz"));
 }
 function review(){
   const list=ctx.list||(ctx.list=shuffle(due()),ctx.k=0,ctx.flip=false,ctx.ok=0,ctx.list);
@@ -426,6 +465,11 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
   const n=e.target.closest("[data-v]");if(n){go(n.dataset.v);return}
   const l=e.target.closest("[data-lez]");if(l){const i=+l.dataset.lez;S.pos={ch:i,card:startCard(i)};save();go("study");return}
+  const gt=e.target.closest(".gt");if(gt){showTerm(gt.dataset.term);return}
+  const go2=e.target.closest("[data-gopen]");if(go2){const [ci,i]=go2.dataset.gopen.split(":").map(Number);hideTerm();go("glc",{ch:ci,term:i});return}
+  if(e.target.closest(".gx")){hideTerm();return}
+  if(!e.target.closest("#gp"))hideTerm();
+  const lk=e.target.closest("[data-locked]");if(lk){const i=+lk.dataset.locked;const close=overlay(`<h2>Capitolo bloccato</h2><p>Supera il quiz del capitolo ${i} con almeno ${PASSPCT}% per aprire questo.</p><div class="row c"><button class="btn sec" id="lko">Ok</button><button class="btn y" id="lkq">Vai al quiz</button></div>`);$("#lko").onclick=close;$("#lkq").onclick=()=>{close();S.pos.ch=i-1;save();go("quiz")};return}
   const gc=e.target.closest("[data-gl]");if(gc){go("glc",{ch:+gc.dataset.gl});return}
   const q=e.target.closest("[data-quiz]");if(q){S.pos.ch=+q.dataset.quiz;save();go("quiz");return}
   const p=e.target.closest("[data-prac]");if(p){go("prac",{k:+p.dataset.prac});return}
