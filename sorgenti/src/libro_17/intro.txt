@@ -1,0 +1,5 @@
+Questo libro è stato scritto da noi come proseguimento del Libro 16: non esiste in versione PDF originale. Ti porta dal modello che funziona sul tuo computer al sistema che funziona ogni giorno: pipeline di dati, messa in produzione, integrazione con il SIEM e gli alert, metriche e falsi positivi, deriva, monitoraggio e aggiornamento, sicurezza e privacy del sistema, documentazione e progetto finale. Parte dai Libri 14, 15 e 16.
+
+Ogni capitolo ha un obiettivo, lezioni brevi, un esercizio pratico e una sezione "Se ti blocchi". Il codice e i risultati mostrati sono stati eseguiti davvero (Python 3.13, scikit-learn 1.9.1); con versioni diverse delle librerie i numeri possono variare leggermente.
+
+Lavori solo su dati sintetici e sul tuo laboratorio: nessun log reale, nessun sistema di altri. Se un giorno userai dati veri, servono autorizzazione, minimizzazione dei dati e accessi controllati.

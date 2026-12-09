@@ -17,6 +17,8 @@ Sei partito da zero assoluto: non sapevi che cosa fosse un indirizzo IP, né com
 5. **Dati e intelligenza artificiale** (Libri 14-17): Python e statistica, machine learning per il rilevamento, sicurezza dei sistemi di AI e come portare un modello in produzione.
 6. **Il lavoro** (Libro 13): il mercato, le certificazioni, il portfolio, il CV, il colloquio.
 
+Il filo degli ultimi quattro libri del quinto blocco è uno solo: **dal dato al sistema**. Nel Libro 14 hai imparato a leggere e misurare i dati; nel 15 hai costruito un modello che rileva; nel 16 hai imparato ad attaccare e difendere quel modello; nel 17 lo hai portato fuori dal notebook, trasformandolo in un **sistema**: dati controllati con uno schema e una quarantena, modello con scheda e impronta, previsioni a lotti, alert leggibili dal SIEM, metriche e soglie, misura della deriva, riaddestramento con confronto e rollback, privacy nei log, scheda del sistema e responsabilità.
+
 In appendice trovi l'indice completo, libro per libro.
 
 ## 1.3 Il filo che li unisce
@@ -89,7 +91,9 @@ Un titolo di libro non è una competenza. Una competenza si dice con un **verbo*
 
 **Machine learning per il rilevamento (Libro 15).** Feature, addestramento e test, alberi e foreste, metriche oneste, soglie, anomalie, validazione nel tempo e deriva.
 
-**Sicurezza di ML e LLM (Libri 16 e 17).** Iniezione di prompt, difese a strati, avvelenamento ed evasione, catena di fornitura; e poi validazione, test, servizio, monitoraggio e riaddestramento controllato.
+**Sicurezza di ML e LLM (Libro 16).** Iniezione di prompt, difese a strati, avvelenamento ed evasione, catena di fornitura.
+
+**Dal modello al sistema (Libro 17).** Validazione dei dati con schema e quarantena, modello con scheda e impronta, previsioni a lotti, alert per il SIEM con priorità, precisione e richiamo a diverse soglie, deriva (PSI), riaddestramento con confronto su dati mai visti e rollback, privacy nei log, scheda del sistema.
 
 ## 2.3 Come trasformarlo in frasi da CV
 
@@ -214,7 +218,8 @@ Salva come `autovalutazione.py`. I punteggi nel file sono un **esempio inventato
      "Indagine e risposta": ("Libro 12", 1),
      "Python, dati, statistica": ("Libro 14", 3),
      "Machine learning": ("Libro 15", 2),
-     "Sicurezza di ML e LLM": ("Libri 16 e 17", 1),
+     "Sicurezza di ML e LLM": ("Libro 16", 1),
+     "Dal modello al sistema": ("Libro 17", 1),
  }
 ```
 
@@ -248,7 +253,8 @@ Risultato, con i punteggi di esempio:
  Indagine e risposta          Libro 12       # 1
  Python, dati, statistica     Libro 14       ### 3
  Machine learning             Libro 15       ## 2
- Sicurezza di ML e LLM        Libri 16 e 17  # 1
+ Sicurezza di ML e LLM        Libro 16       # 1
+ Dal modello al sistema       Libro 17       # 1
 ```
 
 ```
@@ -258,10 +264,11 @@ Risultato, con i punteggi di esempio:
    - Malware (lato difesa) (Libro 8)
    - Windows e Active Directory (Libro 10)
    - Indagine e risposta (Libro 12)
-   - Sicurezza di ML e LLM (Libri 16 e 17)
+   - Sicurezza di ML e LLM (Libro 16)
+   - Dal modello al sistema (Libro 17)
 ```
 
-Come leggerlo: ogni area ha un livello, il programma calcola la media e mostra le aree più deboli, con il libro da ripassare. Con i punteggi di esempio, le prime aree da ripassare sono cinque, tutte al livello 1.
+Come leggerlo: ogni area ha un livello, il programma calcola la media e mostra le aree più deboli, con il libro da ripassare. Con i punteggi di esempio, le prime aree da ripassare sono sei, tutte al livello 1.
 
 ## 4.3 Come essere onesto
 
@@ -329,7 +336,7 @@ Per chi fa fatica a mantenere la concentrazione (e il percorso è pensato anche 
 Un portfolio non ha bisogno di dieci progetti: ne bastano **tre buoni**, spiegati bene. Ecco i candidati naturali che già hai costruito:
 
 - **Il rilevatore misurato** (Libri 14-15): dai log ai modelli, con metriche oneste e verifica nel tempo.
-- **Il sistema di rilevamento completo** (Libro 17): validazione, test, servizio, monitoraggio e un cancello di pubblicazione.
+- **Il sistema di rilevamento completo** (Libro 17): validazione dei dati, previsioni, alert per il SIEM, misura della deriva e riaddestramento con confronto e rollback, con la scheda del sistema.
 - **La revisione di sicurezza di un assistente AI** (Libro 16): attacchi, difese misurate, limiti dichiarati.
 
 Altri candidati: un rapporto di analisi del malware di prova (Libro 8), una timeline di incidente (Libro 12), le regole Sigma del Libro 11.
@@ -714,6 +721,7 @@ Nel capitolo 4 abbiamo detto che cosa nessun libro può darti. Per ridurre la di
 - **Partecipa a una community**: gruppi locali, eventi, sessioni di CTF a squadre. Imparerai molto dagli altri e ti conosceranno.
 - **Fai domande ben formulate** e rispondi a quelle degli altri: spiegare consolida.
 - **Cerca un mentore**: qualcuno più avanti, anche solo per una conversazione al mese.
+- **Estendi il progetto del Libro 17**: ripeti la pipeline su dati sintetici nuovi, aggiungi una regola di rilevamento in più, scrivi la scheda del sistema in una versione migliore e mostrala a una persona più esperta.
 - **Fai esperienza assistita**: tirocini, volontariato per associazioni (con regole e autorizzazioni chiare), progetti con altri studenti.
 
 ## 9.5 Se ti blocchi

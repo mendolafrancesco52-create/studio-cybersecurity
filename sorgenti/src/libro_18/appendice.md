@@ -17,7 +17,7 @@
 - **Libro 15, Machine learning per il rilevamento**: feature, addestramento e test, alberi e foreste, metriche, soglia, anomalie, deriva.
 
 - **Libro 16, Sicurezza dei sistemi di ML e LLM**: iniezione di prompt, difese a strati, fuga di informazioni, output non fidato, avvelenamento, evasione, catena di fornitura.
-- **Libro 17, Dal modello al sistema**: configurazione, validazione, scheda e impronta, test, servizio, monitoraggio, riaddestramento controllato.
+- **Libro 17, Dal modello al sistema**: pipeline di dati e quarantena, scheda e impronta del modello, previsioni a lotti, alert per il SIEM, metriche e soglie, deriva, riaddestramento e rollback, sicurezza e privacy, scheda del sistema.
 
 ## Appendice B: Promemoria etico
 
