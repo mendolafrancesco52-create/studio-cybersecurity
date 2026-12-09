@@ -87,6 +87,8 @@ def make(n, title):
         head, body = part.split("\n", 1)
         cn = int(re.match(r"Capitolo (\d+)", head).group(1))
         ctitle = head.split(": ", 1)[1].strip()
+        mt = re.match(r"\s*\*\*(.+?)\*\*\s*\n", body)   # titolo andato a capo nel PDF: "**continuare**" sulla riga dopo
+        if mt: ctitle += " " + mt.group(1).strip(); body = body[mt.end():]
         secs = re.split(r"^## ", body, flags=re.M)[1:]
         goal, cards = "", []
         for s in secs:
