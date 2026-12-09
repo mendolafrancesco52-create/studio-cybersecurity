@@ -191,6 +191,61 @@ header.top{border-bottom:1px solid var(--pl2)}
 .node.cur i{box-shadow:none}
 @media(max-width:760px){.nav button[aria-current=true]{background:none;font-weight:700}.nav{border-top:1px solid var(--pl2)}}
 @media(min-width:761px){header.top{gap:14px;flex-wrap:nowrap}.bsel{width:190px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabs{flex:1 1 auto;justify-content:flex-end;gap:0}.tabs button{white-space:nowrap;padding-left:9px;padding-right:9px;font-size:15px}}
+.tts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tts .btn{flex:0 0 auto;min-height:44px;padding:8px 14px;font-size:15px}
+/* rifinitura grafica: minimal bianco e nero (il giallo non è più usato nell'interfaccia) */
+:root{--y:var(--ink);--r:16px}
+body{font-size:var(--fs);line-height:1.68;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1{font-weight:700;letter-spacing:-.025em;margin:36px 0 10px}
+h2{letter-spacing:-.015em;margin:0 0 16px}
+.mut{line-height:1.5}
+header.top{padding:16px 0;border-bottom:1px solid var(--pl2)}
+.logo{font-size:17px;letter-spacing:-.01em}
+.bsel{background:none;border:1.5px solid var(--pl2);padding:8px 14px}
+.bsel:hover{border-color:var(--ink)}
+.tabs button{font-weight:500;color:var(--mut)}
+.tabs button[aria-current=true]{color:var(--ink);font-weight:700}
+.tabs .badge{background:var(--ink);color:var(--bg)}
+.btn{border-radius:999px;min-height:54px;padding:12px 28px;font-weight:600;letter-spacing:.005em;border-width:1.5px}
+.btn.y{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sec{border-color:var(--pl2);background:none}
+.btn.sec:hover{border-color:var(--ink)}
+.tile{background:none;border:1.5px solid var(--pl2);padding:18px 20px;margin:12px 0;min-height:68px;transition:border-color .15s,background .15s}
+.tile:hover{outline:0;border-color:var(--ink)}
+.tile .tx{font-weight:600;line-height:1.35}
+.tile .mut{font-size:14px;white-space:nowrap}
+.tile.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tile.cur .mut{color:var(--bg);opacity:.8}
+.tile.lk{opacity:.5;border-style:dashed}
+.rows{margin:18px 0 40px}
+.att{margin:-4px 4px 10px}
+.hero{border-width:1.5px}
+.plane,.stat{background:none;border:1.5px solid var(--pl2)}
+.ethic,.note{border-left-color:var(--ink);background:var(--pl)}
+.card{padding-top:30px}
+.card p{margin:0 0 18px}
+.card h2{font-size:clamp(24px,5vw,30px);line-height:1.18}
+.card strong,:root[data-theme=dark] .card strong{background:none!important;color:inherit!important;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card strong{background:none!important;color:inherit!important}}
+.card pre strong{background:none!important}
+.kind{background:none;border:1.5px solid var(--pl2);font-weight:600}
+.kind.pr{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+pre{border-radius:14px;border:0}
+.dots s{height:6px}.dots s.c{background:var(--ink);box-shadow:none;opacity:.55}
+.node.cur i{background:var(--ink);border-color:var(--ink)}
+.opt{border-width:1.5px;border-radius:14px;padding:16px 18px}
+.opt .l{background:none;border:1.5px solid var(--pl2)}
+.opt:hover:not(:disabled) .l{border-color:var(--ink)}
+.seg{background:none;border:1.5px solid var(--pl2);border-radius:999px}
+.seg button{border-radius:999px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.stuck,.fatto{border-width:1.5px;border-radius:14px}
+.foot{border-top:1px solid var(--pl2);padding-top:14px}
+.tts{margin:0 0 22px}
+.tts .btn{min-height:42px;padding:8px 16px;font-size:15px;font-weight:600}
+.tts .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(min-width:761px){.wrap{max-width:720px}.card{padding-top:44px}h1{margin-top:48px}}
+@media(max-width:760px){.tabs button{font-size:15px;gap:6px}.tile{padding:16px 18px}}
 </style>
 </head>
 <body>
@@ -306,7 +361,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 
 /* ---------- viste ---------- */
 function render(){
-  hideTerm();
+  hideTerm();ttsStop();
   document.documentElement.style.setProperty("--fs","18px");
   document.body.classList.toggle("focus",["study","quiz","review","prac"].includes(view));
   if(!book)return;setNav();
@@ -386,17 +441,45 @@ function hideTerm(){const p=$("#gp");if(p)p.classList.add("hide")}
 function topBar(ch,idx,total,left,right,back){
   return `<div class="bar"><div class="wrap"><div class="barrow"><button class="x" data-go="${back||"lez"}" aria-label="Esci"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="line" aria-hidden="true"><span style="width:${Math.round((idx+1)/total*100)}%"></span></div></div><p class="mut sub"><span>${left}</span><span>${right||""}</span></p></div></div>`;
 }
+/* ---------- lettura a voce (voce del browser) ---------- */
+const TTS={on:false,i:0,parts:[],tok:0,resume:false,rate:+(localStorage.getItem("cyb-tts-r")||1)||1,auto:localStorage.getItem("cyb-tts-a")==="1"};
+const hasTTS=()=>"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+function ttsStop(){TTS.tok++;TTS.on=false;try{speechSynthesis.cancel()}catch(e){}}
+function ttsParts(){const root=document.querySelector("#app .card");if(!root)return[];const raw=[];let code=false;
+  for(const el of root.children){if(el.matches(".tts,.note,.kind"))continue;
+    if(el.tagName==="PRE"){if(!code){raw.push("Qui c'è un comando da provare: lo trovi scritto sullo schermo.");code=true}continue}
+    code=false;
+    if(el.tagName==="OL"||el.tagName==="UL"){el.querySelectorAll("li").forEach(li=>raw.push(li.textContent));continue}
+    if(el.matches("p,h2,h3,h1"))raw.push(el.textContent)}
+  const out=[];for(let t of raw){t=t.replace(/https?:\/\/\S+/g," un indirizzo web ").replace(/[`*_#→←]/g," ").replace(/\s+/g," ").trim();if(!t)continue;
+    for(let p of t.split(/(?<=[.!?:;])\s+/)){while(p.length>200){let k=p.lastIndexOf(",",200);if(k<60)k=p.lastIndexOf(" ",200);out.push(p.slice(0,k+1).trim());p=p.slice(k+1)}if(p.trim())out.push(p.trim())}}
+  return out}
+function ttsVoice(){const v=speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang));return v.find(x=>/google|natural|premium|enhanced/i.test(x.name))||v.find(x=>x.localService)||v[0]||null}
+function ttsUI(){const b=$("#tplay");if(!b)return;b.textContent=TTS.on?"⏸ Pausa":(TTS.i>0&&TTS.i<TTS.parts.length?"▶ Continua":"▶ Ascolta");b.setAttribute("aria-pressed",TTS.on);
+  $("#tspd").textContent=TTS.rate+"×";$("#tauto").setAttribute("aria-pressed",TTS.auto);$("#tauto").textContent=TTS.auto?"Continua da solo: sì":"Continua da solo: no"}
+function ttsSpeak(i,my){if(my!==TTS.tok)return;
+  if(i>=TTS.parts.length){TTS.on=false;TTS.i=0;ttsUI();if(TTS.auto&&$("#nextc")&&!/quiz/i.test($("#nextc").textContent)){TTS.resume=true;$("#nextc").click()}return}
+  const u=new SpeechSynthesisUtterance(TTS.parts[i]);u.lang="it-IT";const v=ttsVoice();if(v)u.voice=v;u.rate=TTS.rate;
+  u.onend=()=>{if(my===TTS.tok){TTS.i=i+1;ttsSpeak(i+1,my)}};u.onerror=e=>{if(my===TTS.tok&&e.error!=="interrupted"&&e.error!=="canceled"){TTS.on=false;ttsUI()}};
+  speechSynthesis.speak(u)}
+function ttsStart(i){ttsStop();TTS.parts=ttsParts();if(!TTS.parts.length)return;TTS.i=i||0;TTS.on=true;const my=TTS.tok;ttsUI();ttsSpeak(TTS.i,my)}
+function ttsBar(){return hasTTS()?`<div class="tts" role="group" aria-label="Lettura a voce"><button class="btn sec" id="tplay">▶ Ascolta</button><button class="btn sec" id="tspd" aria-label="Velocità di lettura">1×</button><button class="btn sec" id="tauto" aria-pressed="false">Continua da solo: no</button></div>`:""}
+function ttsBind(){if(!$("#tplay"))return;TTS.parts=[];TTS.i=0;ttsUI();
+  $("#tplay").onclick=()=>{if(TTS.on){const i=TTS.i;ttsStop();TTS.i=i;ttsUI()}else ttsStart(TTS.parts.length?TTS.i:0)};
+  $("#tspd").onclick=()=>{const r=[0.8,1,1.25];TTS.rate=r[(r.indexOf(TTS.rate)+1)%3];localStorage.setItem("cyb-tts-r",TTS.rate);const was=TTS.on,i=TTS.i;if(was){ttsStart(i)}ttsUI()};
+  $("#tauto").onclick=()=>{TTS.auto=!TTS.auto;localStorage.setItem("cyb-tts-a",TTS.auto?"1":"0");ttsUI()};
+  if(TTS.resume){TTS.resume=false;setTimeout(()=>ttsStart(0),500)}}
 function study(){
   normPos();
   const ch=curCh(),al=allowed(ch),i=S.pos.card,pos=al.indexOf(i),c=ch.cards[i],key=ch.id+"-"+i,total=al.length;
   S.seen[key]=1;markDay();save();
   const intro=pos===0?`<p class="goal">${inl(ch.goal)}</p>`:"";
-  $("#app").innerHTML=topBar(ch,pos,total,`${ch.n}. ${esc(ch.title)}`,`${pos+1} di ${total} · ~${readMin(c)} min`,"lez")+`<div class="wrap card in">${intro}<h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}<p class="note"><button class="lnk" data-gl="${S.pos.ch}">Termini di questo capitolo</button></p></div>`;
+  $("#app").innerHTML=topBar(ch,pos,total,`${ch.n}. ${esc(ch.title)}`,`${pos+1} di ${total} · ~${readMin(c)} min`,"lez")+`<div class="wrap card in">${ttsBar()}${intro}<h2>${esc(c.h)}</h2>${blocksHtml(c.b,ch)}<p class="note"><button class="lnk" data-gl="${S.pos.ch}">Termini di questo capitolo</button></p></div>`;
   const last=pos===al.length-1;
   foot(`${pos>0?`<button class="btn sec" id="prev" aria-label="Scheda precedente">←</button>`:""}<button class="btn ${last?"y":""}" id="nextc">${last?"Fai il quiz":"Avanti"} →</button>`);
   $("#prev")&&($("#prev").onclick=()=>{S.pos.card=al[pos-1];save();study();scrollTo(0,0)});
   $("#nextc").onclick=()=>{if(last)go("quiz");else{S.pos.card=al[pos+1];save();study();scrollTo(0,0)}};
-  bindCopy();
+  bindCopy();ttsBind();
 }
 function prac(){
   const ex=exercises(),e=ex[ctx.k||0],ch=e.ch,c=ch.cards[e.i],key=ch.id+"-"+e.i,k=ctx.k||0;
