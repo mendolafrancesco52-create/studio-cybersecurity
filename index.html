@@ -465,10 +465,13 @@ function linkTerms(html,ch){
     if(skip>0||!seg)return seg;
     return seg.replace(re,m=>{const i=map.get(m);if(i===undefined||used.has(i))return m;used.add(i);return `<button class="gt" data-term="${ch.id}:${i}">${m}</button>`})
   }).join("")}
-function wikiUrl(t){const q=String(t).replace(/\s*\([^)]*\)/g,"").split(/\s*\/\s*/)[0].trim();return "https://it.wikipedia.org/wiki/Special:Search?search="+encodeURIComponent(q)+"&go=Vai"}
-function wikiTerm(t){return `<a class="wk" href="${wikiUrl(t)}" target="_blank" rel="noopener noreferrer" title="Apri su Wikipedia">${esc(t)}<span aria-hidden="true"> ↗</span><span class="sr"> — Wikipedia, si apre in una nuova scheda</span></a>`}
-function wiki(t){const q=String(t).replace(/\s*\([^)]*\)/g,"").split(/\s*\/\s*/)[0].trim();/* "go" apre la voce se il titolo coincide, altrimenti mostra i risultati di ricerca: il link non è mai rotto */
-  return `<a class="wk" href="https://it.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(q)}&go=Vai" target="_blank" rel="noopener noreferrer">Wikipedia<span aria-hidden="true"> ↗</span><span class="sr"> (si apre in una nuova scheda)</span></a>`}
+let WK={};
+function wikiUrl(t){const q=String(t).replace(/\s*\([^)]*\)/g,"").split(/\s*\/\s*/)[0].trim();const m=WK[q];
+  if(m==="-")return null;
+  if(m&&/^(it|en):/.test(m)){const l=m.slice(0,2),ti=m.slice(3),h=ti.split("#");return "https://"+l+".wikipedia.org/wiki/"+encodeURIComponent(h[0].replace(/ /g,"_")).replace(/%28/g,"(").replace(/%29/g,")")+(h[1]?"#"+encodeURIComponent(h[1].replace(/ /g,"_")):"")}
+  const sq=m&&m.startsWith("s:")?m.slice(2):q;return "https://it.wikipedia.org/w/index.php?search="+encodeURIComponent(sq)}
+function wikiTerm(t){const u=wikiUrl(t);if(!u)return esc(t);return `<a class="wk" href="${u}" target="_blank" rel="noopener noreferrer" title="Apri su Wikipedia">${esc(t)}<span aria-hidden="true"> ↗</span><span class="sr"> — Wikipedia, si apre in una nuova scheda</span></a>`}
+function wiki(t){const u=wikiUrl(t);return u?`<a class="wk" href="${u}" target="_blank" rel="noopener noreferrer">Wikipedia<span aria-hidden="true"> ↗</span><span class="sr"> (si apre in una nuova scheda)</span></a>`:""}
 function showTerm(ref){const [id,i]=ref.split(":");const ci=book.chapters.findIndex(c=>c.id===id),g=book.chapters[ci].gloss[+i];
   let p=$("#gp");if(!p){p=document.createElement("div");p.id="gp";document.body.appendChild(p)}
   p.innerHTML=`<div class="wrap"><div class="gpin in"><button class="gx" aria-label="Chiudi">✕</button><b>${wikiTerm(g.t)}</b><p>${inl(g.d)}</p><button class="lnk" data-gopen="${ci}:${i}">Apri nel glossario →</button></div></div>`;p.classList.remove("hide")}
@@ -683,7 +686,7 @@ const onDev=()=>{if(book&&!["quiz","review","prac"].includes(view))render()};
 mqNarrow.addEventListener?.("change",onDev);
 
 loadLocal();
-fetch("content/books.json").then(r=>r.json()).then(m=>{BOOKS=m;TOTAL=Math.max(18,...m.map(b=>b.n));
+fetch("content/wikimap.json").then(r=>r.json()).catch(()=>({})).then(w=>{WK=w;return fetch("content/books.json")}).then(r=>r.json()).then(m=>{BOOKS=m;TOTAL=Math.max(18,...m.map(b=>b.n));
   const want=BOOKS.some(b=>b.id===S.book)&&bookOpen(S.book)?S.book:"libro1";return loadBook(want).then(()=>{book=books[want];S.book=want;if(S.pos.ch>=book.chapters.length)S.pos={ch:0,card:0};
   $("#bsel").onchange=e=>setBook(e.target.value);render();connect();initSample()})}).catch(()=>{$("#app").innerHTML=`<div class="wrap"><h1>Non riesco a caricare le lezioni.</h1><p>Ricarica la pagina tra qualche secondo.</p></div>`});
 }
