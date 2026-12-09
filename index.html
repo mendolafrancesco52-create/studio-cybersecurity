@@ -160,6 +160,7 @@ header.top{border-bottom:1px solid var(--pl2)}
 .lnk{background:none;border:0;padding:8px 0;font-size:inherit;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:44px}
 .gl{margin:20px 0 0}.gl dt{font-weight:700;margin-top:22px}.gl dd{margin:4px 0 0;color:var(--ink);max-width:62ch}
 .tabs button{padding-left:10px;padding-right:10px}
+.att{padding:0 2px 14px;font-size:15px}.att p{margin:2px 0}.att .ok{color:var(--ink);font-weight:700}.att small{opacity:.8}.att .lnk{margin-left:8px;font-size:14px}
 .tile:last-child{border-bottom:1px solid var(--pl2)}
 .tile:hover{outline:0;background:none}.tile:hover .tx{text-decoration:underline}
 .foot-note{color:var(--mut);font-size:14px;margin:40px 0 40px;line-height:1.7}
@@ -214,9 +215,9 @@ const BOOK_ICON=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 const TARGET=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>`;
 
 let book=null,S=fresh(),view="lez",ctx={};
-function fresh(){return{v:3,lastQ:{},pos:{ch:0,card:0},seen:{},fatto:{},chDone:{},quiz:{},flash:{},days:[],log:[],at:0,wiped:0,fs:18,timerOff:false,device:"auto"}}
+function fresh(){return{v:3,lastQ:{},pos:{ch:0,card:0},seen:{},fatto:{},chDone:{},quiz:{},att:{},rst:{},lvl:1,flash:{},days:[],log:[],at:0,wiped:0,fs:18,timerOff:false,device:"auto"}}
 function logEv(e){S.log.push({t:Date.now(),e})}
-const LOCAL_KEYS=["fs","timerOff","device"];
+const LOCAL_KEYS=["fs","timerOff","device"];const LV=["Facile","Medio","Difficile"];
 
 /* ---------- dispositivo ---------- */
 const mqNarrow=matchMedia("(max-width:760px)"),mqTouch=matchMedia("(pointer:coarse)");
@@ -244,6 +245,11 @@ function merge(a,b){const o=Object.assign(fresh(),a);
   for(const k of ["seen","fatto"])o[k]=Object.assign({},b[k]||{},a[k]||{});
   o.chDone=Object.assign({},b.chDone||{});for(const[k,v]of Object.entries(a.chDone||{}))if(!o.chDone[k]||v<o.chDone[k])o.chDone[k]=v;
   o.quiz=Object.assign({},b.quiz||{});for(const[k,v]of Object.entries(a.quiz||{}))o.quiz[k]=Math.max(v,o.quiz[k]||0);
+  o.att={};for(const id of new Set([...Object.keys(a.att||{}),...Object.keys(b.att||{})])){const m=new Map;for(const x of [...(a.att?.[id]||[]),...(b.att?.[id]||[])])m.set(x.t,x);o.att[id]=[...m.values()].sort((x,y)=>x.t-y.t)}
+  o.rst=Object.assign({},b.rst||{});for(const[k,v]of Object.entries(a.rst||{}))o.rst[k]=Math.max(v,o.rst[k]||0);
+  for(const id of Object.keys(o.rst)){/* un azzeramento vince sui dati più vecchi dello stesso quiz */const r=o.rst[id];
+    o.att[id]=(o.att[id]||[]).filter(x=>x.t>r);if(!o.att[id].length)delete o.att[id];
+    const ar=(a.rst||{})[id]||0,br=(b.rst||{})[id]||0;if(ar!==br){const w=ar>br?a:b;for(const f of["quiz","chDone"]){if(w[f]&&w[f][id]!==undefined)o[f][id]=w[f][id];else delete o[f][id]}}}
   o.flash=Object.assign({},b.flash||{});for(const[k,v]of Object.entries(a.flash||{})){const w=o.flash[k];if(!w||(newer===a))o.flash[k]=v}
   o.wiped=Math.max(a.wiped||0,b.wiped||0);o.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();
   const seen=new Set,log=[];for(const x of [...(a.log||[]),...(b.log||[])]){const k=x.t+"|"+x.e;if(!seen.has(k)){seen.add(k);log.push(x)}}o.log=log.sort((x,y)=>x.t-y.t);
@@ -294,7 +300,7 @@ function render(){
   else if(view==="prac")prac();
   bindCopy();
 }
-function rowsHtml(items){return `<div class="rows">${items.map(x=>`<button class="tile${x.cur?" cur":""}${x.lk?" lk":""}" ${x.attr}><span class="tx">${x.t}</span><span class="mut">${x.r||""}</span></button>`).join("")}</div>`}
+function rowsHtml(items){return `<div class="rows">${items.map(x=>`<button class="tile${x.cur?" cur":""}${x.lk?" lk":""}" ${x.attr}><span class="tx">${x.t}</span><span class="mut">${x.r||""}</span></button>${x.after||""}`).join("")}</div>`}
 function lock(i){return `data-locked="${i}"`}
 function lez(){
   let cur=-1;
@@ -308,8 +314,13 @@ function qlist(){
   const dn=due().length;let items=[];
   if(dn)items.push({t:"Ripasso",r:`${dn} ${dn===1?"carta":"carte"} →`,attr:'data-go="review"',cur:true});
   book.chapters.forEach((c,i)=>{if(!unlocked(i))return items.push({t:`${c.n}. ${esc(c.title)}`,r:"bloccato",attr:lock(i),lk:true});
-    const b=S.quiz[c.id];items.push({t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?`✓ ${b}%`:b!=null?`${b}%`:"",attr:`data-quiz="${i}"`})});
-  return `<div class="wrap in"><h1>Quiz</h1><p class="mut">${QN} domande a caso per capitolo, tra risposta multipla e vero o falso. Servono almeno ${PASSPCT}% di risposte giuste per aprire il capitolo successivo; se non basta, riprovi con domande nuove.</p>${rowsHtml(items)}</div>`;
+    const b=S.quiz[c.id],at=S.att[c.id]||[];
+    const fd=t=>new Date(t).toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+    const after=at.length?`<div class="att"><p class="mut">Tentativi: ${at.slice(-6).map(x=>`<span class="${x.p>=PASSPCT?"ok":""}">${x.p}%</span> <small>${LV[x.l==null?1:x.l][0]} · ${fd(x.t)}</small>`).join(" · ")}</p><p class="mut">Migliore: <b>${b}%</b>${S.chDone[c.id]?" · superato":""} <button class="lnk" data-qreset="${i}">Azzera e riprova</button></p></div>`:"";
+    items.push({t:`${c.n}. ${esc(c.title)}`,r:S.chDone[c.id]?`✓ ${b}%`:b!=null?`${b}%`:"",attr:`data-quiz="${i}"`,after})});
+  const lv=S.lvl==null?1:S.lvl;
+  const seg=`<div class="seg" role="group" aria-label="Difficoltà">${LV.map((n,k)=>`<button data-lvl="${k}" aria-pressed="${lv===k}">${n}</button>`).join("")}</div><p class="mut" style="margin:8px 0 18px">${["Definizioni e concetti di base.","Applicazione e confronti.","Scenari e ragionamento."][lv]}</p>`;
+  return `<div class="wrap in"><h1>Quiz</h1>${seg}<p class="mut">${QN} domande a caso per capitolo, tra risposta multipla e vero o falso. Servono almeno ${PASSPCT}% di risposte giuste per aprire il capitolo successivo; se non basta, riprovi con domande nuove.</p>${rowsHtml(items)}</div>`;
 }
 function gl(){
   const items=book.chapters.map((c,i)=>({t:`${c.n}. ${esc(c.title)}`,r:`${c.gloss.length} termini`,attr:`data-gl="${i}"`}));
@@ -329,13 +340,16 @@ function blocksHtml(bs,ch){const h=bs.map(b=>b.t==="p"?`<p>${inl(b.s)}</p>`:b.t=
 function linkTerms(html,ch){
   const keys=[];ch.gloss.forEach((g,i)=>g.t.replace(/\s*\([^)]*\)/g,"").split(/\s*\/\s*/).filter(Boolean).forEach(k=>keys.push([k,i])));
   if(!keys.length)return html;keys.sort((a,b)=>b[0].length-a[0].length);
-  const map=new Map(keys.map(([k,i])=>[k.toLowerCase(),i]));
-  const re=new RegExp("(?<![\\p{L}\\p{N}])("+keys.map(([k])=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\p{L}\\p{N}])","giu");
+  const esc2=k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const pat=k=>k.split(/(\s+)/).map(w=>/^\p{L}{5,}[aeio]$/u.test(w)?esc2(w.slice(0,-1))+"[aeio]":esc2(w)).join("");
+  const kr=keys.map(([k,i])=>[new RegExp("^(?:"+pat(k)+")$","iu"),i]);
+  const map={get(m){const f=kr.find(([r])=>r.test(m));return f?f[1]:undefined}};
+  const re=new RegExp("(?<![\\p{L}\\p{N}])("+keys.map(([k])=>pat(k)).join("|")+")(?![\\p{L}\\p{N}])","giu");
   const used=new Set;let skip=0;
   return html.split(/(<[^>]+>)/).map(seg=>{
     if(seg[0]==="<"){const m=/^<(\/?)(pre|code|button)\b/i.exec(seg);if(m)skip+=m[1]?-1:1;return seg}
     if(skip>0||!seg)return seg;
-    return seg.replace(re,m=>{const i=map.get(m.toLowerCase());if(i===undefined||used.has(i))return m;used.add(i);return `<button class="gt" data-term="${ch.id}:${i}">${m}</button>`})
+    return seg.replace(re,m=>{const i=map.get(m);if(i===undefined||used.has(i))return m;used.add(i);return `<button class="gt" data-term="${ch.id}:${i}">${m}</button>`})
   }).join("")}
 function showTerm(ref){const [id,i]=ref.split(":");const ci=book.chapters.findIndex(c=>c.id===id),g=book.chapters[ci].gloss[+i];
   let p=$("#gp");if(!p){p=document.createElement("div");p.id="gp";document.body.appendChild(p)}
@@ -372,9 +386,12 @@ function prac(){
 function quiz(){
   const ch=curCh();
   if(!ctx.qs){const prev=new Set((S.lastQ||{})[ch.id]||[]);
-    const idx=shuffle(ch.quiz.map((_,i)=>i)).sort((a,b)=>(prev.has(a)?1:0)-(prev.has(b)?1:0)).slice(0,Math.min(QN,ch.quiz.length));
+    const isTF=i=>ch.quiz[i].o.length===2&&/^Vero o falso/.test(ch.quiz[i].q);
+    const pick=(list,n)=>shuffle(list).sort((a,b)=>(prev.has(a)?1:0)-(prev.has(b)?1:0)).slice(0,n);/* prima le domande non viste di recente */
+    const lv=S.lvl==null?1:S.lvl,all=ch.quiz.map((_,i)=>i).filter(i=>(ch.quiz[i].l==null?1:ch.quiz[i].l)===lv),tf=all.filter(isTF),mc=all.filter(i=>!isTF(i));
+    ctx.lv=lv;const nTF=Math.min(3,tf.length),idx=[...pick(mc,QN-nTF),...pick(tf,nTF)];
     ctx.qs=shuffle(idx).map(i=>({i,ord:ch.quiz[i].o.length===2?[0,1]:shuffle(ch.quiz[i].o.map((_,k)=>k))}));
-    ctx.k=0;ctx.right=0;ctx.wrong=[];ctx.ans=null;S.lastQ=S.lastQ||{};S.lastQ[ch.id]=idx}
+    ctx.k=0;ctx.right=0;ctx.wrong=[];ctx.ans=null;S.lastQ=S.lastQ||{};S.lastQ[ch.id]=[...idx,...(S.lastQ[ch.id]||[])].slice(0,24)}
   if(ctx.k>=ctx.qs.length)return quizEnd(ch);
   const it=ctx.qs[ctx.k],q=ch.quiz[it.i],L="ABCD",N=ctx.qs.length;
   $("#app").innerHTML=topBar(ch,ctx.k,N,`${ch.n}. ${esc(ch.title)}`,`${ctx.k+1} di ${N}`,"qlist")+`<div class="wrap card in"><h2>${inl(q.q)}</h2>
@@ -388,8 +405,8 @@ function answer(k){const it=ctx.qs[ctx.k],q=curCh().quiz[it.i];if(ctx.ans!==null
 function nextQ(){ctx.k++;ctx.ans=null;quiz();scrollTo(0,0)}
 function quizEnd(ch){
   const N=ctx.qs.length,pct=Math.round(ctx.right/N*100),ok=pct>=PASSPCT,ni=book.chapters.indexOf(ch)+1,hasNext=ni<book.chapters.length;
-  if(!ctx.ended){ctx.ended=true;S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,pct);
-    logEv("Quiz cap. "+ch.n+": "+ctx.right+"/"+N+" ("+pct+"%)"+(ok?" superato":" non superato"));
+  if(!ctx.ended){ctx.ended=true;S.quiz[ch.id]=Math.max(S.quiz[ch.id]||0,pct);(S.att[ch.id]=S.att[ch.id]||[]).push({t:Date.now(),p:pct,r:ctx.right,n:N,l:ctx.lv==null?1:ctx.lv});S.att[ch.id]=S.att[ch.id].slice(-30);
+    logEv("Quiz cap. "+ch.n+" ("+LV[ctx.lv==null?1:ctx.lv]+"): "+ctx.right+"/"+N+" ("+pct+"%)"+(ok?" superato":" non superato"));
     if(ok){S.chDone[ch.id]=S.chDone[ch.id]||today();const t=today();ch.flash.forEach(f=>{if(!S.flash[f.id])S.flash[f.id]={box:0,due:addDays(t,1)}})}
     save()}
   const wr=ctx.wrong.map(w=>{const q=ch.quiz[w.i];return `<div class="wr"><b>${inl(q.q)}</b><p class="mut">La tua risposta: ${inl(q.o[w.given])}</p><p>Risposta giusta: <b>${inl(q.o[q.a])}</b>. ${inl(q.x)}</p></div>`}).join("");
@@ -426,6 +443,8 @@ document.addEventListener("click",e=>{
   const go2=e.target.closest("[data-gopen]");if(go2){const [ci,i]=go2.dataset.gopen.split(":").map(Number);hideTerm();go("glc",{ch:ci,term:i});return}
   if(e.target.closest(".gx")){hideTerm();return}
   if(!e.target.closest("#gp"))hideTerm();
+  const lb=e.target.closest("[data-lvl]");if(lb){S.lvl=+lb.dataset.lvl;save();render();return}
+  const qr=e.target.closest("[data-qreset]");if(qr){const i=+qr.dataset.qreset,c=book.chapters[i];const close=overlay(`<h2>Azzerare il quiz del capitolo ${c.n}?</h2><p>Cancello i tentativi e il risultato di questo quiz e puoi rifarlo da capo. Il resto dei tuoi progressi resta com'è.${S.chDone[c.id]?" Il capitolo tornerà da superare.":""}</p><div class="row c"><button class="btn sec" id="qrn">Annulla</button><button class="btn y" id="qry">Azzera</button></div>`);$("#qrn").onclick=close;$("#qry").onclick=()=>{delete S.att[c.id];delete S.quiz[c.id];delete S.chDone[c.id];delete S.lastQ[c.id];S.rst[c.id]=Date.now();logEv("Quiz cap. "+c.n+" azzerato");save();close();render()};return}
   const lk=e.target.closest("[data-locked]");if(lk){const i=+lk.dataset.locked;const close=overlay(`<h2>Capitolo bloccato</h2><p>Supera il quiz del capitolo ${i} con almeno ${PASSPCT}% per aprire questo.</p><div class="row c"><button class="btn sec" id="lko">Ok</button><button class="btn y" id="lkq">Vai al quiz</button></div>`);$("#lko").onclick=close;$("#lkq").onclick=()=>{close();S.pos.ch=i-1;save();go("quiz")};return}
   const gc=e.target.closest("[data-gl]");if(gc){go("glc",{ch:+gc.dataset.gl});return}
   const q=e.target.closest("[data-quiz]");if(q){S.pos.ch=+q.dataset.quiz;save();go("quiz");return}

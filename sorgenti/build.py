@@ -3,6 +3,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from extra_libro1 import EXTRA
 from extra2_libro1 import GLOSS, TF
 from extra3_libro1 import MC as MC3, TF as TF3
+from extra4_libro1 import MC4, TF4
+from extra5_libro1 import MC5, TF5
 
 src = open(os.path.join(os.path.dirname(__file__), "src/libro1.md")).read()
 
@@ -49,11 +51,22 @@ for part in re.split(r"^# ", src, flags=re.M)[1:]:
     chapters.append({
         "id": f"l1c{n}", "n": n, "title": title, "goal": goal, "cards": cards,
         "stuck": e["stuck"],
-        "quiz": [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in e["quiz"]] + [{"q": "Vero o falso? " + t, "o": ["Vero", "Falso"], "a": 0 if v else 1, "x": x} for t, v, x in TF[n]] + [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in MC3[n]] + [{"q": "Vero o falso? " + t, "o": ["Vero", "Falso"], "a": 0 if v else 1, "x": x} for t, v, x in TF3[n]],
+        "quiz": [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in e["quiz"]] + [{"q": "Vero o falso? " + t, "o": ["Vero", "Falso"], "a": 0 if v else 1, "x": x} for t, v, x in TF[n]] + [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in MC3[n]] + [{"q": "Vero o falso? " + t, "o": ["Vero", "Falso"], "a": 0 if v else 1, "x": x} for t, v, x in TF3[n]] + [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in MC4[n]] + [{"q": "Vero o falso? " + t, "o": ["Vero", "Falso"], "a": 0 if v else 1, "x": x} for t, v, x in TF4[n]] + [{"q": q, "o": o, "a": a, "x": x} for q, o, a, x in MC5[n]] + [{"q": "Vero o falso? " + t, "o": ["Vero", "Falso"], "a": 0 if v else 1, "x": x} for t, v, x in TF5[n]],
         "gloss": [{"t": t, "d": d} for t, d in GLOSS[n]],
         "flash": [{"id": f"l1c{n}f{i}", "f": f, "b": b} for i, (f, b) in enumerate(e["cards"])],
     })
 
+for c in chapters:  # livelli (0 facile, 1 medio, 2 difficile) e rimozione di eventuali duplicati
+    n_old = 14
+    n_mid = len(MC4[c["n"]]) + len(TF4[c["n"]])
+    seen, out = set(), []
+    for k, q in enumerate(c["quiz"]):
+        if q["q"] in seen:
+            continue
+        seen.add(q["q"])
+        q["l"] = 0 if k < n_old else (1 if k < n_old + n_mid else 2)
+        out.append(q)
+    c["quiz"] = out
 book = {"id": "libro1", "n": 1, "title": "Reti", "sub": "Come viaggiano i dati, da casa tua a Internet", "chapters": chapters}
 os.makedirs(os.path.join(os.path.dirname(__file__), "..", "content"), exist_ok=True)
 json.dump(book, open(os.path.join(os.path.dirname(__file__), "..", "content", "libro1.json"), "w"), ensure_ascii=False, separators=(",", ":"))
