@@ -48,5 +48,7 @@ for n in sorted({k[0] for k in PATCH}):
                 rest = [x for i, x in enumerate(q["o"]) if i != j]
                 for o in list(cands):
                     if all(_sim(o, x) < 0.6 for x in rest): q["o"][j] = o; cands.remove(o); fixed += 1; break
+                else:
+                    if _sim(r, q["o"][j]) >= 0.8 and cands: q["o"][j] = cands.pop(0); fixed += 1
     json.dump(b, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
 print("alternative simili alla giusta rimesse a posto:", fixed)

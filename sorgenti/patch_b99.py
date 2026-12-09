@@ -48,3 +48,4 @@ P(16,"675506","Soltanto la tabella finale dei risultati","Soltanto il codice del
 P(16,"40d857","Un modello nuovo addestrato sui casi osservati","Un blocco totale di ogni email verso l'esterno","Un attacco reale contro un servizio esterno")
 P(16,"40f5a8","Leggere, copiare, adattare e vendere","Attaccare, provare, imparare e ripetere","Studiare, dormire, ripetere e pubblicare")
 P(16,"cb023e","Lo uso con un nome falso per non essere tracciato","Lo uso liberamente sul servizio del fornitore","Lo uso soltanto di notte, a basso traffico")
+P(15,"23b961","Se l'ora è serale, l'evento è sempre un attacco","Se il traffico è nella norma, l'evento è un attacco","Se è lunedì, l'evento è sempre un attacco")
